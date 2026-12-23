@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 68 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 76 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -202,3 +202,75 @@ python3 examples/performance/overlap.py --bucket 2 --latency 800 --lag 1000 --cs
 ```
 
 第二条命令中，较慢进程在 7,000 微秒时结束反向传播，最后一个桶在 9,000 微秒时完成。通信总计 6,000 微秒，反向结束后仍需等待 2,000 微秒。可在[梯度通信时间线](https://adamw199112.github.io/AI_infra/labs/overlap.html)设置相同参数，导出 CSV，按桶编号逐行核对 `ready_us`、`start_us` 和 `end_us`。这些时间来自教学模型，未运行实际的 NCCL 集合通信。
+
+## 第六期分布式训练
+
+### 第 69 至 76 课的标准库练习
+
+以下八个程序只需 Python 3.10+。可先手算并行组成员、分片占用和恢复位置，再与输出对照。
+
+```bash
+python3 examples/lessons/69_megatron_mesh.py
+python3 examples/lessons/70_pipeline_batches.py
+python3 examples/lessons/71_fsdp_lifecycle.py
+python3 examples/lessons/72_fsdp_peak.py
+python3 examples/lessons/73_mixed_precision.py
+python3 examples/lessons/74_loss_scaling.py
+python3 examples/lessons/75_checkpoint_state.py
+python3 examples/lessons/76_restart_verification.py
+```
+
+### 准备 PyTorch CPU 环境
+
+以下三个实验使用 Linux、Python 3.12 和带 Gloo 的 PyTorch 2.8.0+cpu，可复用前面的 CPU 环境。若要独立安装，在仓库根目录执行下列命令。安装后无需下载模型或训练数据。双进程实验需要本机进程间通信和可用的本地端口。
+
+```bash
+python3.12 -m venv .venv-training
+source .venv-training/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy==1.26.4
+```
+
+### 第 71 至 72 课的 FSDP2 分片验证
+
+```bash
+OMP_NUM_THREADS=1 torchrun --standalone --nproc-per-node=2 examples/training/fsdp_cpu.py
+```
+
+[fsdp_cpu.py](training/fsdp_cpu.py) 用两个 Gloo 进程对同一个小模型执行一步 AdamW 更新。首层本地 FP32 权重为 8 × 16，进入分组前向后可看到 16 × 16 的完整 BF16 权重。反向结束后，梯度和优化器的两个矩在本地都是 8 × 16 的 FP32 分片。两个进程都应打印 `updated`。这验证了参数的收集、重分片和更新，第 72 课的显存峰值另按教学模型估算。
+
+### 第 73 至 74 课的混合精度与跳步
+
+```bash
+python examples/training/amp_step.py
+```
+
+[amp_step.py](training/amp_step.py) 使用 BF16 线性层输出、FP32 可训练参数和两个微批次。它特意启用 CPU GradScaler，在第二次尝试反缩放之前注入无穷值。四次尝试的 `updated` 依次为 1、0、1、1，权重在第二次保持 0.75，最后约为 0.25。实验检查累积、反缩放、范数裁剪和更新顺序。网页中的八次标量回放只做 FP16 范围预警，与这个故障注入实验使用不同输入。
+
+### 第 75 至 76 课的检查点与断点恢复
+
+[restart.py](training/restart.py) 直接用 Python 启动。它在中断前后分别通过 `spawn` 创建两个 CPU DDP 进程，使用临时目录保存本次实验的数据，退出后清理。默认每 4 步保存一次，第 10 步完成后停止。恢复时只接受有提交标记且两个进程文件都存在的检查点。
+
+```bash
+python examples/training/restart.py
+python examples/training/restart.py --state complete
+python examples/training/restart.py --state missing
+python examples/training/restart.py --failure 2
+```
+
+|运行条件|恢复到已完成步|下一步|下一个样本编号|需重放步数|
+|---|---:|---:|---:|---:|
+|默认，第 8 步文件齐全但未提交|4|5|32|6|
+|`--state complete`，第 8 步已提交|8|9|64|2|
+|`--state missing`，第 8 步缺一个进程文件且未提交|4|5|32|6|
+|`--failure 2`，还没有检查点|0|1|0|2|
+
+每个进程每步读 4 个样本，两个进程合计 8 个，编号从 0 开始。默认保留第 1–4 步，重放第 5–10 步，再执行第 11、12 步。程序将第 12 步的模型、优化器、学习率调度器、各进程随机数状态和样本游标与连续训练逐项比较。看到 `PASS ranks=2 model optimizer scheduler rng cursor` 表示在本实验的确定性设置下结果一致。
+
+若只想核对[断点恢复实验](https://adamw199112.github.io/AI_infra/labs/recovery.html)的计划，下面的命令只依赖标准库。将 `interval`、`failure` 和 `state` 设成与网页相同的值，核对每行样本范围和 `keep`、`replay`、`new` 标记。
+
+```bash
+python3 examples/training/restart.py --interval 4 --failure 10 --state pending --csv > recovery.csv
+```
+
+`--csv` 只计算计划，不执行训练或读写检查点。完整实验仅覆盖固定双进程、合成数据和本机文件系统。改变进程数、异步写入、真实节点故障及跨设备数值一致性需要另行验证。

@@ -2,8 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 68 课、24 个交互实验。
-- 新增的[第五期 · 性能工程](https://adamw199112.github.io/AI_infra/articles/block-reduce.html)从 CUDA 内核和 Triton 调优讲到 Nsight 分析与梯度通信，配有 8 个标准库练习和 4 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 76 课、28 个交互实验。
+- [第六期 · 分布式训练](https://adamw199112.github.io/AI_infra/articles/megatron-mesh.html)从 16 个进程如何分组讲到训练中断后如何恢复。配有 8 个标准库练习、4 个交互实验和 3 个 PyTorch CPU 程序。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
 
@@ -65,6 +65,19 @@
 
 没有 GPU 也可以用 Python 3.10+ 运行 `python3 examples/performance/overlap.py`，核对反向传播结束后还要等待多久。CUDA 示例通过了 nvcc 编译，Triton GEMM 通过了 CPU 解释器检查与 SM80 离线编译。第五期没有 GPU 真机性能数据，示例耗时来自教学设定。详见[运行与验证方法](examples/README.md#第五期性能工程)。
 
+## 第六期 · 分布式训练
+
+第 69–76 课沿着一次训练任务展开。先给进程分组、安排微批次，再核对分片参数、训练精度和更新次数。最后让训练中断，检查恢复后的结果是否与连续训练一致。
+
+|课号|专题|配套实验|
+|---|---|---|
+|69–70|[Megatron-Core 通信组](docs/articles/megatron-mesh.md)与[流水线微批次](docs/articles/pipeline-batches.md)|[三维并行分组实验](https://adamw199112.github.io/AI_infra/labs/mesh.html)|
+|71–72|[FSDP2 参数生命周期](docs/articles/fsdp-lifecycle.md)与[显存峰值](docs/articles/fsdp-peak.md)|[FSDP 显存实验](https://adamw199112.github.io/AI_infra/labs/shards.html)|
+|73–74|[FP16 与 BF16](docs/articles/mixed-precision.md)及[梯度累积与损失缩放](docs/articles/loss-scaling.md)|[损失缩放回放](https://adamw199112.github.io/AI_infra/labs/scaler.html)|
+|75–76|[检查点状态](docs/articles/checkpoint-state.md)与[恢复一致性验证](docs/articles/restart-verification.md)|[断点恢复实验](https://adamw199112.github.io/AI_infra/labs/recovery.html)|
+
+只用 Python 标准库即可运行 `python3 examples/training/restart.py --csv`，查看第 10 步后中断时需要重放的样本。安装 PyTorch CPU 版后可实际运行[分片训练](examples/training/fsdp_cpu.py)、[混合精度更新](examples/training/amp_step.py)和[双进程重启](examples/training/restart.py)。这些实验验证状态和数值，不提供 GPU 性能或显存实测。详见[第六期运行方法](examples/README.md#第六期分布式训练)。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -99,7 +112,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 69
+order: 77
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -116,6 +129,7 @@ minutes: 12
 - `docs/.vitepress/theme/inference.mjs` 和 `scaling.mjs` 分别实现量化与推测解码实验、专家路由与缓存实验的计算逻辑。
 - `docs/.vitepress/theme/operations.mjs` 实现 GPU 调度、错误预算、扩容和成本回放，配套的 Python 程序见 [replay.py](examples/production/replay.py)。
 - `docs/.vitepress/theme/performance.mjs` 实现转置访存、GEMM 分组、关键路径与通信重叠实验，逐桶回放可用 [overlap.py](examples/performance/overlap.py) 复核。
+- `docs/.vitepress/theme/training.mjs` 实现并行分组、FSDP 显存、损失缩放与断点恢复实验，恢复计划可用 [restart.py](examples/training/restart.py) 导出。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可
