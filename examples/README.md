@@ -53,3 +53,22 @@ OMP_NUM_THREADS=1 torchrun --standalone --nproc-per-node=2 examples/ddp_train.py
 ```
 
 NVIDIA 双卡环境中使用具备 NCCL 的 PyTorch，命令末尾追加 `--cuda`。详见[第 35 课](../docs/articles/ddp.md)。
+
+## 第 37 至 44 课 · 量化与推测解码
+
+第 37 至 44 课均有 `lessons/` 标准库练习。第 43、44 课的完整实验使用 PyTorch CPU，依赖安装后无需下载模型或数据。下面的命令从仓库根目录执行，将本机记录保存在仓库外。请保留 [results.json](inference/results.json) 供复核。
+
+```bash
+python3.12 -m venv .venv-inference
+source .venv-inference/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy==1.26.4
+python examples/inference/run.py > ../my-run.json
+```
+
+- `config` 记录模型规模、线程数、训练轮数与软件版本。原始测量使用 Linux x86-64、Intel Xeon Platinum 8573C 和一个 PyTorch 计算线程。默认训练 300 步，6 组生成配置各计时 12 轮。
+- `weights` 给出表示所需的数据字节数、测试负对数似然、困惑度、正确率和预测一致率。线性层量化，解包后以 FP32 做前向。其余参数保持 FP32。
+- `decode` 保留每轮毫秒耗时、目标模型调用次数、被接受的草稿数和总提议数。每轮连续生成 8 段各 32 枚新 Token。每条结果均与同一目标模型的贪心输出核对。
+- 快速检查可用 `python examples/inference/run.py --steps 5 --repeats 1`。改变训练步数会改变模型及结果。测量分布随硬件和系统负载波动，不能把参考加速比作为通过阈值。
+
+详见[量化评估](../docs/articles/quantization-benchmark.md)和[解码对照](../docs/articles/speculative-benchmark.md)。

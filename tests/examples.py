@@ -11,7 +11,7 @@ for lesson in lessons:
     programs = re.findall(r"```python\n(.*?)\n```", source, re.S)
     assert programs and "## 自测" in source and "::: details" in source, lesson
     order = int(re.search(r"^order: (\d+)$", source, re.M).group(1))
-    if 13 <= order <= 36:
+    if 13 <= order <= 44:
         example = Path("examples/lessons") / f"{order}_{lesson.stem.replace('-', '_')}.py"
         assert example.read_text(encoding="utf-8").split("\n\n", 1)[1].strip() == programs[0].strip(), example
         assert source.count("::: details") >= 2 and "> 先读" in source, lesson

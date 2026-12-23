@@ -2,7 +2,7 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存与多卡并行。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。两期共 36 课、10 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 44 课、13 个交互实验。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
 
@@ -20,6 +20,18 @@
 |33–36|[多卡训练与通信](docs/articles/ring-allreduce.md)|手算环形归约，训练两个 DDP 副本，估算 ZeRO 显存|
 
 [代码目录](examples/README.md)区分标准库练习、CPU 验证与 GPU 测量。[实验室](https://adamw199112.github.io/AI_infra/labs/)新增六个可暂停、调参、单步和重置的模拟器。模拟器展示原理，不提供硬件性能预测。
+
+## 第三期 · 推理优化
+
+第 37–44 课用同一个小模型回答两个问题。权重量化如何影响质量？提议更多候选何时能节省解码时间？
+
+|课号|专题|配套实验|
+|---|---|---|
+|37–39|[权重打包、离群值和校准](docs/articles/weight-packing.md)|[量化误差实验室](https://adamw199112.github.io/AI_infra/labs/quantization.html)|
+|40–42|[贪心验证、拒绝采样与收益预测](docs/articles/speculative-decoding.md)|[推测采样校验器](https://adamw199112.github.io/AI_infra/labs/sampling.html)与[草稿长度与延迟](https://adamw199112.github.io/AI_infra/labs/draft-cost.html)|
+|43–44|[在 CPU 上复查质量和延迟](docs/articles/quantization-benchmark.md)|[训练与测量脚本](examples/inference/run.py)及[原始记录](examples/inference/results.json)|
+
+在[代码目录](examples/README.md)查看运行命令。质量实验读取打包后还原的浮点权重。速度实验使用合成序列、规则草稿和无 KV Cache 的 CPU 解码，结果仅适用于该实验设置。
 
 ## 本地运行
 
@@ -55,7 +67,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 37
+order: 45
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
