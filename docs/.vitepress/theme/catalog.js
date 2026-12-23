@@ -33,7 +33,11 @@ export const sections = [
   { id:'dynamo', title:'TorchDynamo 捕获', brief:'计算图、守卫与重编译', task:'给编译后端加一个计数器，区分同一次调用中的图中断和跨调用的重编译。改变批大小，检查缓存里哪张图能复用。', color:'green', art:'foundations', labs:['guards'] },
   { id:'inductor', title:'Inductor 代码生成', brief:'前后向图与算子融合', task:'追踪反向传播需要的中间值。读一段生成的 C++，数出三个逐点运算融合前后的数组读写次数。', color:'blue', art:'optimization', labs:['fusion'] },
   { id:'mlir', title:'MLIR 中间表示', brief:'SSA、方言与优化顺序', task:'顺着每个值的定义找到它的使用者。交换两条优化规则的执行顺序，找出保留下来的重复乘法，再验证整数结果。', color:'purple', art:'gpu', labs:['passes'] },
-  { id:'compile-eval', title:'编译效果验证', brief:'数值、梯度与编译成本', task:'找出前向值一致、反向梯度不同的输入。对照首次调用和预热后的记录，计算一批请求能否收回编译开销。', color:'orange', art:'practice', labs:['compile-cost'] }
+  { id:'compile-eval', title:'编译效果验证', brief:'数值、梯度与编译成本', task:'找出前向值一致、反向梯度不同的输入。对照首次调用和预热后的记录，计算一批请求能否收回编译开销。', color:'orange', art:'practice', labs:['compile-cost'] },
+  { id:'fabric', title:'集群网络基础', brief:'InfiniBand、RoCE 与排队', task:'跟随一次跨机传输，从网卡端口走到交换机出口。改变同时发送的主机数，估算队列何时越过标记阈值。', color:'green', art:'training', labs:['incast'] },
+  { id:'rdma', title:'RDMA 与显存直传', brief:'缓冲区、完成与分块传输', task:'辨认发送完成与对端消费的边界。将同一条消息拆成多块，对照主机中转流水线与 GPUDirect RDMA 路径。', color:'blue', art:'gpu', labs:['gdr'] },
+  { id:'nccl', title:'NCCL 通信分析', brief:'归约环、拓扑与带宽读数', task:'用三种环顺序连接两台主机，统计每个出口要发送的字节，再检查 nccl-tests 的结果校验和带宽口径。', color:'purple', art:'optimization', labs:['rails'] },
+  { id:'comm-timing', title:'多进程通信诊断', brief:'到达时间差与同步等待', task:'用两个 CPU 进程完成对照实验。从原始记录重建每轮 AllReduce，解释哪个进程先进入，为什么它等得更久。', color:'orange', art:'practice', labs:['arrival'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -67,7 +71,11 @@ export const labs = [
   { id:'guards', title:'编译缓存回放', brief:'逐次检查形状和数据类型，找出触发重编译的输入', color:'green', article:'shape-guards', compiler:true },
   { id:'fusion', title:'算子融合与访存', brief:'切换计算边界，逐段核对中间张量的读取和写回', color:'blue', article:'inductor-fusion', compiler:true },
   { id:'passes', title:'MLIR 优化顺序实验', brief:'改写一段整数计算，观察优化顺序对冗余运算的影响', color:'purple', article:'mlir-passes', compiler:true },
-  { id:'compile-cost', title:'编译成本计算器', brief:'对比首次调用和预热后的耗时，估算重编译对总时间的影响', color:'orange', article:'compile-cost', compiler:true }
+  { id:'compile-cost', title:'编译成本计算器', brief:'对比首次调用和预热后的耗时，估算重编译对总时间的影响', color:'orange', article:'compile-cost', compiler:true },
+  { id:'incast', title:'突发流量与排队', brief:'让多台主机同时发送，追踪出口队列、标记阈值与丢弃量', color:'green', article:'incast-queue', network:true },
+  { id:'gdr', title:'显存直传与分块流水线', brief:'对照直达与主机中转路径，找出分块带来的收益和开销', color:'blue', article:'gpudirect', network:true },
+  { id:'rails', title:'跨机归约环实验', brief:'调整八个进程的环顺序，计算跨机边数与节点出口负载', color:'purple', article:'nccl-topology', network:true },
+  { id:'arrival', title:'双进程通信时间线', brief:'回放 135 轮 Gloo 实测，区分进程到达时间差和同步返回耗时', color:'orange', article:'arrival-analysis', network:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
