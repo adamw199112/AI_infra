@@ -2,8 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 60 课、20 个交互实验。
-- 新增的[第四期 · 生产实践](https://adamw199112.github.io/AI_infra/articles/gpu-scheduling.html)从双卡 Pod 排队讲到高峰扩容和计费，配有 8 个标准库练习、4 个交互实验和一份可导出 CSV 的回放程序。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 68 课、24 个交互实验。
+- 新增的[第五期 · 性能工程](https://adamw199112.github.io/AI_infra/articles/block-reduce.html)从 CUDA 内核和 Triton 调优讲到 Nsight 分析与梯度通信，配有 8 个标准库练习和 4 个交互实验。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
 
@@ -52,6 +52,19 @@
 
 用 Python 3.10+ 在仓库根目录运行 `python3 examples/production/replay.py`，再加上 `--delay 60`，比较高峰晚到一分钟时哪些策略还能按时交付。回放使用合成请求和假设单价，无需 GPU 或 Kubernetes 集群。详见[复现与 CSV 导出说明](examples/README.md#第四期回放与导出)。
 
+## 第五期 · 性能工程
+
+一个内核加速后，整步训练能省下多少时间？第 61–68 课先验证内核结果，再追踪内存访问和任务依赖，最后比较不同梯度分桶方案留下的通信等待。
+
+|课号|专题|配套实验|
+|---|---|---|
+|61–62|CUDA 内核实战 · [两级归约](docs/articles/block-reduce.md)与[分块转置](docs/articles/tiled-transpose.md)|[转置访存实验](https://adamw199112.github.io/AI_infra/labs/transpose.html)|
+|63–64|Triton 调优 · [GEMM 分组调度](docs/articles/grouped-gemm.md)与[配置筛选](docs/articles/kernel-tuning.md)|[GEMM 分组实验](https://adamw199112.github.io/AI_infra/labs/grouped.html)|
+|65–66|Nsight 性能分析 · [时间线](docs/articles/nsight-timeline.md)与[访存计数器](docs/articles/nsight-counters.md)|[内核与关键路径](https://adamw199112.github.io/AI_infra/labs/critical-path.html)|
+|67–68|通信与计算重叠 · [梯度分桶](docs/articles/gradient-buckets.md)与[逐桶回放](docs/articles/overlap-replay.md)|[梯度通信时间线](https://adamw199112.github.io/AI_infra/labs/overlap.html)|
+
+没有 GPU 也可以用 Python 3.10+ 运行 `python3 examples/performance/overlap.py`，核对反向传播结束后还要等待多久。CUDA 示例通过了 nvcc 编译，Triton GEMM 通过了 CPU 解释器检查与 SM80 离线编译。第五期没有 GPU 真机性能数据，示例耗时来自教学设定。详见[运行与验证方法](examples/README.md#第五期性能工程)。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -86,7 +99,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 61
+order: 69
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -102,6 +115,7 @@ minutes: 12
 - `docs/.vitepress/theme/metrics.mjs` 存放显存与 Roofline 计算公式。
 - `docs/.vitepress/theme/inference.mjs` 和 `scaling.mjs` 分别实现量化与推测解码实验、专家路由与缓存实验的计算逻辑。
 - `docs/.vitepress/theme/operations.mjs` 实现 GPU 调度、错误预算、扩容和成本回放，配套的 Python 程序见 [replay.py](examples/production/replay.py)。
+- `docs/.vitepress/theme/performance.mjs` 实现转置访存、GEMM 分组、关键路径与通信重叠实验，逐桶回放可用 [overlap.py](examples/performance/overlap.py) 复核。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可

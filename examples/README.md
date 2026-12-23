@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 60 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 68 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -132,3 +132,73 @@ python3 examples/production/replay.py --delay 60 --csv > python-60.csv
 策略 2、3 分别从两个、三个副本起步，有积压时逐次扩到最多四个。策略 4 常驻四个副本。策略 0 常驻两个，额外两个只在第 1–5 桶计费，第 3–5 桶接单。按默认参数，高峰准时到来时策略 0 以 1.50 元通过。高峰推迟 60 秒时，该策略只按时完成 720 条，期末还有 90 条积压，此时策略 4 以 2.00 元通过。
 
 加上 `--csv` 后程序向标准输出写入表头和 40 行明细。可在[推理成本对照台](https://adamw199112.github.io/AI_infra/labs/unit-cost.html)使用相同的高峰延迟和单价，按 `policy` 与 `slot` 对照两份导出结果。检查每种策略的 `served` 总和加上最后一桶的 `queue` 是否为 1,260，再核算按时完成量 `sameSlot` 和逐桶费用 `slotCostCNY`。合成负载和线性分摊的费用只用于比较策略，实际部署需按实测吞吐、启动耗时与计费规则重算。
+
+## 第五期性能工程
+
+### 第 61 至 68 课的标准库练习
+
+从仓库根目录运行下列程序。只需 Python 3.10+，无需 CUDA、Triton、Nsight 或训练集群。练习用构造的输入检查线程映射、访存地址、调参规则与时间线。
+
+```bash
+python3 examples/lessons/61_block_reduce.py
+python3 examples/lessons/62_tiled_transpose.py
+python3 examples/lessons/63_grouped_gemm.py
+python3 examples/lessons/64_kernel_tuning.py
+python3 examples/lessons/65_nsight_timeline.py
+python3 examples/lessons/66_nsight_counters.py
+python3 examples/lessons/67_gradient_buckets.py
+python3 examples/lessons/68_overlap_replay.py
+```
+
+### 第 61 至 62 课的 CUDA 程序
+
+[第 61 课](../docs/articles/block-reduce.md)的两级归约见 [block_reduce.cu](gpu/block_reduce.cu)，第 62 课的三种转置实现见 [transpose.cu](gpu/transpose.cu)。两段代码均已通过 nvcc 编译。编译需要 CUDA Toolkit，执行还需要兼容的 NVIDIA GPU 和驱动。
+
+```bash
+nvcc -O3 -lineinfo examples/gpu/block_reduce.cu -o block_reduce
+nvcc -O3 -lineinfo examples/gpu/transpose.cu -o transpose
+./block_reduce
+./transpose 35 37
+compute-sanitizer --tool memcheck ./transpose 35 37
+./transpose 1000 1024
+```
+
+归约程序应输出 `sum = 503506`。检查两组转置形状的三个内核均显示 `PASS`，并确认内存检查无报错。每个转置内核预热 5 次，再用 CUDA Event 记录连续 50 次启动的平均耗时。有效带宽按矩阵一次逻辑读取和写回计算，缓存命中也会影响结果。
+
+### 第 63 至 64 课的 Triton GEMM
+
+使用前文第 21 至 28 课的 CPU 环境运行[分组矩阵乘法](gpu/grouped_gemm.py)。解释器按 4 种输入形状、4 组配置执行 16 次检查，包含行、列和 K 维都不整除的情况。每次先将输出填成 NaN，再与 PyTorch FP32 参考结果逐元素对照。
+
+```bash
+TRITON_INTERPRET=1 python examples/gpu/grouped_gemm.py
+```
+
+这 16 项检查已通过，四组配置也已针对 SM80 完成离线编译。若要比较行优先和分组顺序的实际速度，在独立的 CUDA 版 PyTorch 与 Triton 环境中运行，确保没有设置 `TRITON_INTERPRET`。
+
+```bash
+python examples/gpu/grouped_gemm.py
+python examples/gpu/grouped_gemm.py --bench
+```
+
+`--bench` 增加 M、N、K 为 2,049、1,537、1,025 的检查。通过后再预热、正序和逆序各测一轮，按 p20、p50、p80 打印毫秒耗时。比较同一块高度下两种遍历顺序的结果。第五期未提供 GPU 真机性能数据，解释器和离线编译不能验证设备上的速度。
+
+### 第 65 至 66 课的性能剖析
+
+用前面编译的 `transpose` 作为分析对象，先检查三种实现的正确性。程序把三个内核放在同一条流上，第 65 课对照的并行分支只出现在教学时间线里。采集真实数据需要安装 Nsight Systems 和 Nsight Compute，并具备设备所需的性能计数器访问权限。
+
+- [内核快了四倍，整步为什么只快了 40 微秒？](../docs/articles/nsight-timeline.md) 先看提交时刻、并行分支与汇合点，找出决定结束时间的依赖。
+- [怎样用 Nsight Compute 检验转置的访存假设？](../docs/articles/nsight-counters.md) 再按内核名比较全局访存和共享内存指标，保留采样命令、设备型号、软件版本及输入形状。
+
+剖析会改变运行条件。最后关闭分析工具，重新执行 `./transpose 1000 1024`，将独立计时与剖析记录分开保存。
+
+### 第 67 至 68 课的通信回放
+
+[overlap.py](performance/overlap.py) 用标准库模拟两个进程、六份梯度和一条通信流。`--bucket` 可选每桶 1、2、3、6 份梯度，`--latency` 为每桶启动时间，`--lag` 为第二个进程的启动时差，时间单位均为微秒。
+
+```bash
+python3 examples/performance/overlap.py
+python3 examples/performance/overlap.py --bucket 2 --latency 800 --lag 1000
+python3 examples/performance/overlap.py --bucket 2 --latency 800 --lag 1000 --csv > overlap.csv
+```
+
+第二条命令中，较慢进程在 7,000 微秒时结束反向传播，最后一个桶在 9,000 微秒时完成。通信总计 6,000 微秒，反向结束后仍需等待 2,000 微秒。可在[梯度通信时间线](https://adamw199112.github.io/AI_infra/labs/overlap.html)设置相同参数，导出 CSV，按桶编号逐行核对 `ready_us`、`start_us` 和 `end_us`。这些时间来自教学模型，未运行实际的 NCCL 集合通信。
