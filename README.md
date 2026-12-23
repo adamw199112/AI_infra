@@ -2,7 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 92 课、36 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 100 课、40 个交互实验。
+- [第九期 · 数据管线](https://adamw199112.github.io/AI_infra/articles/data-shards.html)从分片与采样讲到训练吞吐验证。配套 8 个练习、4 个交互实验和 432 批 DataLoader 本机计时记录。
 - [第八期 · 集群网络](https://adamw199112.github.io/AI_infra/articles/ib-roce.html)从交换机排队讲到多机通信排查。用浏览器回放 135 轮双进程 CPU 实测，分辨进程晚到和通信耗时。
 - [第七期 · AI 编译器](https://adamw199112.github.io/AI_infra/articles/dynamo-graph.html)从计算图捕获讲到编译收益验证，配有 8 个标准库练习、4 个交互实验、4 个 PyTorch CPU 程序和 1 个 MLIR 示例。
 - [第六期 · 分布式训练](https://adamw199112.github.io/AI_infra/articles/megatron-mesh.html)从 16 个进程如何分组讲到训练中断后如何恢复。配有 8 个标准库练习、4 个交互实验和 3 个 PyTorch CPU 程序。
@@ -106,6 +107,19 @@
 
 [实验说明](examples/README.md#第八期集群网络实验)包含八个标准库练习、分块传输模拟、NCCL 合成报告解析和 Gloo 采样方法。最后一个实验读取[本机双进程 CPU 记录](docs/.vitepress/theme/gloo-trace.json)，可与 [Python 分析程序](examples/network/arrival.py)逐轮核对。实际多机带宽需要在目标集群测量。
 
+## 第九期 · 训练数据管线与存储优化
+
+八台机器的带宽只用了标称值的一半，训练为什么还在等数据？第 93–100 课从样本的去向查起，沿着 DataLoader、预取队列和存储请求，一直追到主进程真正等了多久。
+
+|课号|课程|交互实验|
+|---|---|---|
+|93–94|[分片与样本覆盖](docs/articles/data-shards.md)、[分布式采样](docs/articles/distributed-sampler.md)|[分布式采样与补齐](https://adamw199112.github.io/AI_infra/labs/sampler.html)|
+|95–96|[DataLoader 进程](docs/articles/loader-workers.md)、[异步预取](docs/articles/async-prefetch.md)|[预取队列时间线](https://adamw199112.github.io/AI_infra/labs/prefetch.html)|
+|97–98|[小文件与打包](docs/articles/storage-layout.md)、[共享存储](docs/articles/shared-storage.md)|[共享存储容量规划](https://adamw199112.github.io/AI_infra/labs/storage.html)|
+|99–100|[逐批计时](docs/articles/loader-timing.md)、[有效吞吐](docs/articles/input-throughput.md)|[DataLoader 吞吐回放](https://adamw199112.github.io/AI_infra/labs/loader-trace.html)|
+
+[实验说明](examples/README.md#第九期数据管线实验)包含 8 个标准库练习、一个本地文件打包实验和 PyTorch 采集方法。网页与 [Python 分析程序](examples/data/analyze.py)共用同一份 [432 批 CPU 记录](docs/.vitepress/theme/loader-trace.json)，无需 GPU 即可逐批复算等待占比和吞吐。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -140,7 +154,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 93
+order: 101
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -160,6 +174,7 @@ minutes: 12
 - `docs/.vitepress/theme/training.mjs` 实现并行分组、FSDP 显存、损失缩放与断点恢复实验，恢复计划可用 [restart.py](examples/training/restart.py) 导出。
 - `docs/.vitepress/theme/compiler.mjs` 实现编译缓存、融合访存、MLIR 优化顺序与编译成本实验。
 - `docs/.vitepress/theme/network.mjs` 实现出口排队、分块传输、跨机归约环和 Gloo 时间线的计算，配套脚本见 [network](examples/network)。
+- `docs/.vitepress/theme/data-pipeline.mjs` 实现采样、预取、存储容量与 DataLoader 计时实验，配套脚本见 [data](examples/data)。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可

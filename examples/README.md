@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 92 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 100 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -399,3 +399,55 @@ python examples/network/arrival.py my-trace.json
 ```
 
 两个进程分别以 1 和 2 填充 FP32 张量，每轮核对求和结果为 3。4 KiB、256 KiB、4 MiB 各预热 5 轮，每种大小交替运行三种延迟条件，各 15 轮，共 135 轮正式记录。时间戳来自同一主机的单调时钟，含进程调度和 Gloo 开销。多机测试还需要处理时钟对齐和硬件路径差异，不能从这里推算 RDMA 带宽。
+
+## 第九期数据管线实验
+
+### 第 93 至 100 课的标准库练习
+
+从仓库根目录运行下列程序。先核对每个样本的去向，再比较准备、预取和训练三个环节的用时。
+
+```sh
+python3 examples/lessons/93_data_shards.py
+python3 examples/lessons/94_distributed_sampler.py
+python3 examples/lessons/95_loader_workers.py
+python3 examples/lessons/96_async_prefetch.py
+python3 examples/lessons/97_storage_layout.py
+python3 examples/lessons/98_shared_storage.py
+python3 examples/lessons/99_loader_timing.py
+python3 examples/lessons/100_input_throughput.py
+```
+
+### 第 97 课的文件打包实验
+
+```sh
+python3 -I examples/data/pack.py
+python3 -I examples/data/pack.py --samples 17 --group 4
+```
+
+[打包程序](data/pack.py)在临时目录生成变长记录，比较独立文件和带索引的分片，逐条核对内容与顺序。默认 256 条记录共 2 MiB，每次顺读 16 条时只需 16 次数据读取。若逐条随机读取，合包后仍有 256 次读取。第二条命令的最后一组只有一条记录。统计的是应用程序发起的调用，页缓存、预读和远程存储会改变底层请求数。
+
+### 第 99、100 课的计时记录
+
+复算[本机实测数据](../docs/.vitepress/theme/loader-trace.json)只需 Python 标准库。
+
+```sh
+python3 examples/data/analyze.py
+python3 examples/data/analyze.py --trial 1
+python3 examples/data/analyze.py --workers 2 --prefetch 1 --trial 1 --csv > trial1.csv
+```
+
+第一条汇总三次重复，第二条只看第一轮。第三条导出 [DataLoader 吞吐回放](https://adamw199112.github.io/AI_infra/labs/loader-trace.html)的默认组，可与网页导出的 36 行逐批比较。`first_id` 是批内第一条样本的编号，`wait_ns` 与 `consumer_ns` 分别记录等待和消费耗时，相加等于 `total_ns`。同步加载配置没有预取系数，CSV 对应字段留空。
+
+重新采样需要 PyTorch。下列命令适用于装有 Python 3.12 的 Linux 主机，也可复用第八期的 CPU 环境。给新记录选择未使用的文件名，避免覆盖已有结果。
+
+```sh
+python3.12 -m venv .venv-loader
+source .venv-loader/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+OMP_NUM_THREADS=1 python examples/data/measure.py my-loader.json
+python examples/data/analyze.py my-loader.json
+```
+
+[采集程序](data/measure.py)每轮测试四种配置。对照组用主进程读取，另外三组的 `(num_workers, prefetch_factor)` 分别为 `(1, 2)`、`(2, 1)`、`(2, 4)`。每组独立运行三次，每次 4 批预热、36 批计时，每批 4 个样本。各次均检查 160 个 ID 完整有序，正式计时共 432 批。
+
+实验读取本机临时文件，每条记录 4 KiB，读取后等 2 ms。第 9、21、33 个计时批次首条样本各额外等 20 ms。主进程每批核对编号并以 6 ms 休眠模拟消费。实测结果包含进程调度、队列和计时开销。比较时请保留三次重复，分别报告启动、计时窗口和波动。真实训练需另测 GPU 计算、主机到设备的传输、存储负载和内存占用。
