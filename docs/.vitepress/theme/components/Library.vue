@@ -3,7 +3,7 @@ import { ref, computed, inject } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { Check, ArrowRight, ChevronRight, Clock3, FlaskConical } from '@lucide/vue'
 import { data as lessons } from '../lessons.data.js'
-import { sections, level } from '../course'
+import { sections, level, seriesFor } from '../course'
 import { labById, two } from '../catalog'
 const { frontmatter: fm } = useData()
 const completed = inject('completed')
@@ -39,7 +39,7 @@ const read = computed(() => lessons.filter(l => completed.value.includes(l.id)).
       <div>
         <section v-for="(s,i) in sections" :key="s.id" :class="['stage',s.color]" :id="s.id">
           <div class="stage-head">
-            <div><div class="topic-label">{{i<6?"第一期":"第二期"}} · STEP {{two(i+1)}}</div><h2>{{s.title}}</h2></div>
+            <div><div class="topic-label">{{seriesFor(s.id)?.title}} · STEP {{two(i+1)}}</div><h2>{{s.title}}</h2></div>
             <img :src="withBase('/'+(s.art||s.id)+'.svg')" alt="" width="96" height="84">
           </div>
           <p>{{s.task}}</p>

@@ -2,12 +2,13 @@
 import { withBase } from 'vitepress'
 import { inject, computed, ref } from 'vue'
 import { ArrowRight, FlaskConical, Check, ChevronRight, Clock3 } from '@lucide/vue'
-import { sections, labs } from '../course'
+import { sections, series } from '../course'
 import { two } from '../catalog'
 import { data as lessons } from '../lessons.data.js'
 import LabIcon from './LabIcon.vue'
-const advanced = ref(false)
-const start = lessons.find(l=>l.order===13)
+const selected = ref(0)
+const track = computed(() => series[selected.value])
+const start = computed(() => track.value.reads[0])
 const completed = inject('completed')
 const next = computed(() => lessons.find(a => !completed.value.includes(a.id)))
 </script>
@@ -32,14 +33,13 @@ const next = computed(() => lessons.find(a => !completed.value.includes(a.id)))
       <div class="section-head"><h2>学习路线</h2><a class="text-link" :href="withBase('/roadmap.html')">查看完整路线 <ArrowRight :size="16"/></a></div>
       <div class="series" v-if="start">
         <div>
-          <button :aria-pressed="!advanced" @click="advanced=false">第一期 · 基础入门</button>
-          <button :aria-pressed="advanced" @click="advanced=true">第二期 · 进阶实战</button>
+          <button v-for="(t,i) in series" :key="t.title" :aria-pressed="i===selected" @click="selected=i">{{t.title}} · {{t.subtitle}}</button>
         </div>
-        <a :href="withBase(start.link)" class="text-link">从第 13 课开始 <ArrowRight :size="15"/></a>
+        <a :href="withBase(start.link)" class="text-link">从第 {{start.order}} 课开始 <ArrowRight :size="15"/></a>
       </div>
       <div class="topic-grid">
-        <a v-for="(s,i) in (advanced ? sections.slice(6) : sections.slice(0,6))" :key="s.id" :class="['topic',s.color]" :href="withBase('/roadmap.html#'+s.id)">
-          <div class="topic-label">STEP {{ two(i+(advanced?7:1)) }}</div>
+        <a v-for="s in track.stages" :key="s.id" :class="['topic',s.color]" :href="withBase('/roadmap.html#'+s.id)">
+          <div class="topic-label">STEP {{ two(sections.indexOf(s)+1) }}</div>
           <h3>{{ s.title }}</h3><p>{{ s.brief }}</p>
           <img :src="withBase('/'+(s.art||s.id)+'.svg')" alt="" width="124" height="124"/>
         </a>
@@ -48,14 +48,14 @@ const next = computed(() => lessons.find(a => !completed.value.includes(a.id)))
     <div class="home-lower">
       <section>
         <div class="section-head"><h2>推荐阅读</h2><a class="text-link" :href="withBase('/articles/')">全部文章 <ArrowRight :size="16"/></a></div>
-        <a v-for="item in (advanced ? sections.slice(6).map(s=>lessons.find(l=>l.section===s.id).order) : [1,4,7,10]).map(n => lessons.find(l => l.order===n)).filter(Boolean)" :key="item.id" :href="withBase(item.link)" class="row home-lesson">
+        <a v-for="item in track.reads" :key="item.id" :href="withBase(item.link)" class="row home-lesson">
           <Check v-if="completed.includes(item.id)" :size="19" class="done"/><span v-else class="serial">{{two(item.order)}}</span>
           <strong>{{item.title}}</strong><span class="time"><Clock3 :size="14"/>{{item.minutes}} 分钟</span><ChevronRight :size="16"/>
         </a>
       </section>
       <section>
         <div class="section-head"><h2>交互实验室</h2><a class="text-link" :href="withBase('/labs/')">全部实验 <ArrowRight :size="16"/></a></div>
-        <a v-for="lab in labs.filter(l=>!!l.motion===advanced)" :key="lab.id" :href="withBase(lab.link)" class="row">
+        <a v-for="lab in track.activities" :key="lab.id" :href="withBase(lab.link)" class="row">
           <LabIcon :lab="lab"/><strong>{{lab.title}}</strong><ChevronRight :size="16"/>
         </a>
       </section>

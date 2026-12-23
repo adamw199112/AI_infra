@@ -11,7 +11,10 @@ export const sections = [
   { id:'triton', title:'Triton 算子', brief:'归约、融合与矩阵分块', task:'用 Python 写出四种 GPU 算子。先核对尾块和精度，再用同一组输入比较内存流量与耗时。', color:'purple', art:'optimization', labs:['tiles','roofline'] },
   { id:'attention', title:'Attention 优化', brief:'在线归一化与分块计算', task:'从注意力公式出发，手算分母与加权和的更新，最后实现一个不写回完整分数矩阵的前向内核。', color:'orange', art:'foundations', labs:['flash'] },
   { id:'engine', title:'vLLM 推理引擎', brief:'分页、调度与前缀复用', task:'沿 vLLM V1 源码追踪一次请求，解释分配与释放缓存页的时机，用对照组验证前缀复用的收益。', color:'cyan', art:'inference', labs:['pages','kv-cache'] },
-  { id:'collective', title:'多卡训练与通信', brief:'从环形归约到 ZeRO', task:'追踪一个梯度分片的路径，验证两进程训练结果，按每张卡的显存和互连预算选择分片阶段。', color:'rose', art:'training', labs:['ring'] }
+  { id:'collective', title:'多卡训练与通信', brief:'从环形归约到 ZeRO', task:'追踪一个梯度分片的路径，验证两进程训练结果，按每张卡的显存和互连预算选择分片阶段。', color:'rose', art:'training', labs:['ring'] },
+  { id:'quant', title:'权重量化', brief:'分组、误差与校准', task:'先把 4 位权重打包，再改变分组和离群值。对照权重误差与层输出误差，解释两者的区别。', color:'green', art:'optimization', labs:['quantization'] },
+  { id:'speculative', title:'推测解码', brief:'验证草稿与修正概率', task:'跟踪草稿第一次出错的位置。用三个候选词计算接受与补采概率，再估算验证不同草稿长度的成本。', color:'blue', art:'inference', labs:['sampling','draft-cost'] },
+  { id:'inference-project', title:'推理优化实测', brief:'小模型的质量与延迟对照', task:'在 CPU 上训练一个双层 Transformer，比较五种权重表示和六种生成配置。复查原始数据，写出带有适用条件的选型结论。', color:'purple', art:'gpu', labs:['quantization','draft-cost'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -23,7 +26,10 @@ export const labs = [
   { id:'tiles', title:'GEMM 分块动画', brief:'逐块相乘，观察局部和如何累积', color:'purple', article:'triton-gemm', motion:true },
   { id:'flash', title:'FlashAttention 动画', brief:'跟踪最大值、归一化分母和输出如何更新', color:'green', article:'flash-attention', motion:true },
   { id:'pages', title:'KV Cache 分页模拟器', brief:'让两个请求共享、释放和重新使用物理块', color:'cyan', article:'paged-attention', motion:true },
-  { id:'ring', title:'Ring AllReduce 模拟器', brief:'逐轮查看分片归约和结果收集', color:'rose', article:'ring-allreduce', motion:true }
+  { id:'ring', title:'Ring AllReduce 模拟器', brief:'逐轮查看分片归约和结果收集', color:'rose', article:'ring-allreduce', motion:true },
+  { id:'quantization', title:'量化误差实验室', brief:'拖动离群值，比较分组大小与量化误差', color:'green', article:'quantization-error', project:true },
+  { id:'sampling', title:'推测采样校验器', brief:'拆开接受与补采概率，验证最终分布', color:'blue', article:'speculative-sampling', project:true },
+  { id:'draft-cost', title:'草稿长度与延迟', brief:'对照接受概率、草稿成本与验证耗时', color:'purple', article:'draft-length', project:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
