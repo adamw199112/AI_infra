@@ -1,0 +1,4 @@
+torch=2.8.0+cpu python=3.12.14 threads=1 elements=262144 rounds=20 repeats=100
+wrap_ms=2410.251 first_ms=16474.609
+eager_us=280.440 warm_us=91.746 extra_us=18884768
+first_strictly_faster_call_count = 100082

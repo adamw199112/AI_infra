@@ -16,7 +16,12 @@ for lesson in lessons:
         assert example.read_text(encoding="utf-8").split("\n\n", 1)[1].strip() == programs[0].strip(), example
         assert source.count("::: details") >= 2 and "> 先读" in source, lesson
         for path in re.findall(r'AI_infra/blob/main/([^\)]+)', source):
-            assert Path(path).is_file(), (lesson, path)
+            filename, _, anchor = path.partition("#")
+            target = Path(filename)
+            assert target.is_file(), (lesson, path)
+            if anchor:
+                headings = re.findall(r"^#{1,6} (.+)$", target.read_text(encoding="utf-8"), re.M)
+                assert anchor in [h.lower().replace(" ", "-") for h in headings], (lesson, path)
     for program in programs:
         subprocess.run([sys.executable, "-I", "-c", program], check=True, timeout=10)
     print(lesson.name, "OK", flush=True)

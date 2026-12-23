@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 76 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 84 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -274,3 +274,70 @@ python3 examples/training/restart.py --interval 4 --failure 10 --state pending -
 ```
 
 `--csv` 只计算计划，不执行训练或读写检查点。完整实验仅覆盖固定双进程、合成数据和本机文件系统。改变进程数、异步写入、真实节点故障及跨设备数值一致性需要另行验证。
+
+## 第七期编译器实验
+
+### 第 77 至 84 课的标准库练习
+
+无需安装框架。从仓库根目录执行，分别观察图中断、缓存命中、中间结果、读写量、值依赖、优化顺序、拐点梯度和编译成本。
+
+```bash
+python3 examples/lessons/77_dynamo_graph.py
+python3 examples/lessons/78_shape_guards.py
+python3 examples/lessons/79_aot_autograd.py
+python3 examples/lessons/80_inductor_fusion.py
+python3 examples/lessons/81_mlir_ssa.py
+python3 examples/lessons/82_mlir_passes.py
+python3 examples/lessons/83_compiler_accuracy.py
+python3 examples/lessons/84_compile_cost.py
+```
+
+### CPU 编译环境
+
+下列命令在 Linux x86-64、Python 3.12.14、PyTorch 2.8.0+cpu 和 g++ 14.2.0 下验证。Inductor 需要支持 OpenMP 的 C++ 编译器、Python 开发头文件与可写的编译目录。如果已按第六期配置相同的 PyTorch CPU 环境，可直接复用。
+
+```bash
+python3.12 -m venv .venv-compiler
+source .venv-compiler/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+g++ --version
+export TORCHINDUCTOR_COMPILE_THREADS=1 OMP_NUM_THREADS=1
+```
+
+### 第 77 至 80 课的 FX 图与生成代码
+
+```bash
+python examples/compiler/capture.py
+python examples/compiler/capture.py --brief --mixed
+TORCH_LOGS=guards,recompiles,graph_breaks python examples/compiler/capture.py --brief 2>guards.log
+TORCHINDUCTOR_CACHE_DIR="$(mktemp -d)" TORCH_LOGS=aot_graphs,output_code \
+  python examples/compiler/inductor.py 2>inductor.log
+```
+
+- [capture.py](compiler/capture.py) 使用一个直接返回 FX 图执行函数的后端。八次输入全为 FP32 时，静态和动态模式分别请求后端 5 次、2 次。第 5、6 次切换为 FP64 后，两种策略分别触发 7 次、4 次。记录只针对本例和所测版本。
+- [inductor.py](compiler/inductor.py) 比较单输出与双输出，分别用无梯度推理和训练前向、反向验证结果。日志中搜索 `cpp_fused`、`le` 和 `Backward`，结合第 79、80 课对照 C++ 循环与保留的中间值。复用磁盘缓存有时不再打印生成记录，因此命令指定全新的目录。
+
+### 第 81、82 课的独立 MLIR 实验
+
+这个实验只需 LLVM 的 MLIR 工具。测试使用 Debian 的 `mlir-19-tools`，工具版本 19.1.7。不同发行版可能省略命令末尾的 `-19`。
+
+```bash
+mlir-opt-19 --version
+mlir-opt-19 examples/compiler/rewrite.mlir --canonicalize --cse
+mlir-opt-19 examples/compiler/rewrite.mlir --cse --canonicalize
+```
+
+检查[输入程序](compiler/rewrite.mlir)中的两条乘法在每次变换后是否仍然存在。前一条命令得到 1 乘 1 加，后一条得到 2 乘 1 加。[第 82 课](../docs/articles/mlir-passes.md)还有一段可直接执行的 CPU 验证脚本，使用 `mlir-cpu-runner-19` 比较原程序和两种管线在 8 个输入下的结果。
+
+### 第 83、84 课的正确性与计时
+
+```bash
+python examples/compiler/accuracy.py
+TORCHINDUCTOR_CACHE_DIR="$(mktemp -d)" python examples/compiler/benchmark.py --csv rounds.csv
+```
+
+[accuracy.py](compiler/accuracy.py) 用同一个 ReLU 函数验证连续、转置和单行输入的输出及梯度。最后一行专门比较 ReLU 与 clamp_min 对拐点的约定，两个梯度应分别为 0 和 2。
+
+[benchmark.py](compiler/benchmark.py) 在 CPU 上单独测包装与首次调用，再交替计时两种路径。默认 `--elements 262144 --rounds 20 --repeats 100`。`rounds.csv` 记录每轮先运行的路径和两组平均耗时，单位为纳秒。可对照[示例记录](compiler/cpu-rounds.csv)和[摘要](compiler/cpu-run.txt)。把本机的 `eager_us`、`warm_us`、`extra_us` 依次填入[编译成本计算器](https://adamw199112.github.io/AI_infra/labs/compile-cost.html)，选择实际调用次数。实验导出的关键点 CSV 给出模型的累计时间，与本机采集的逐轮计时分开保存。
+
+空的 Inductor 缓存目录用于观察首次调用，会保留本次运行生成的文件。需要测热缓存时，给两次独立进程设置相同的 `TORCHINDUCTOR_CACHE_DIR`，并记录其余依赖和输入是否一致。不要把 CPU 测量当成 GPU 性能结论。

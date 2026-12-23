@@ -2,7 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 76 课、28 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 84 课、32 个交互实验。
+- [第七期 · AI 编译器](https://adamw199112.github.io/AI_infra/articles/dynamo-graph.html)从计算图捕获讲到编译收益验证，配有 8 个标准库练习、4 个交互实验、4 个 PyTorch CPU 程序和 1 个 MLIR 示例。
 - [第六期 · 分布式训练](https://adamw199112.github.io/AI_infra/articles/megatron-mesh.html)从 16 个进程如何分组讲到训练中断后如何恢复。配有 8 个标准库练习、4 个交互实验和 3 个 PyTorch CPU 程序。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
@@ -78,6 +79,19 @@
 
 只用 Python 标准库即可运行 `python3 examples/training/restart.py --csv`，查看第 10 步后中断时需要重放的样本。安装 PyTorch CPU 版后可实际运行[分片训练](examples/training/fsdp_cpu.py)、[混合精度更新](examples/training/amp_step.py)和[双进程重启](examples/training/restart.py)。这些实验验证状态和数值，不提供 GPU 性能或显存实测。详见[第六期运行方法](examples/README.md#第六期分布式训练)。
 
+## 第七期 · AI 编译器
+
+第 77–84 课从 `torch.compile` 第一次调用开始。读完后，你可以用一张 FX 图说明捕获边界，读出一个融合循环的输入输出，检查改写后的值和梯度，再决定是否值得付首次编译的开销。
+
+|课号|文章|配套实验|
+|---|---|---|
+|77–78|[TorchDynamo 捕获](docs/articles/dynamo-graph.md)与[形状守卫](docs/articles/shape-guards.md)|[编译缓存回放](https://adamw199112.github.io/AI_infra/labs/guards.html)|
+|79–80|[前后向图](docs/articles/aot-autograd.md)与[Inductor 融合](docs/articles/inductor-fusion.md)|[算子融合与访存](https://adamw199112.github.io/AI_infra/labs/fusion.html)|
+|81–82|[读懂 MLIR](docs/articles/mlir-ssa.md)与[优化管线](docs/articles/mlir-passes.md)|[MLIR 优化顺序实验](https://adamw199112.github.io/AI_infra/labs/passes.html)|
+|83–84|[输出与梯度校验](docs/articles/compiler-accuracy.md)与[编译成本](docs/articles/compile-cost.md)|[编译成本计算器](https://adamw199112.github.io/AI_infra/labs/compile-cost.html)|
+
+[实验说明](examples/README.md#第七期编译器实验)区分了标准库练习、PyTorch CPU 实验和 LLVM 工具。第 84 课的[计时摘要](examples/compiler/cpu-run.txt)与[逐轮记录](examples/compiler/cpu-rounds.csv)来自一次单线程 CPU 测量，可用计算器复算累计成本。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -112,7 +126,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 77
+order: 85
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -130,6 +144,7 @@ minutes: 12
 - `docs/.vitepress/theme/operations.mjs` 实现 GPU 调度、错误预算、扩容和成本回放，配套的 Python 程序见 [replay.py](examples/production/replay.py)。
 - `docs/.vitepress/theme/performance.mjs` 实现转置访存、GEMM 分组、关键路径与通信重叠实验，逐桶回放可用 [overlap.py](examples/performance/overlap.py) 复核。
 - `docs/.vitepress/theme/training.mjs` 实现并行分组、FSDP 显存、损失缩放与断点恢复实验，恢复计划可用 [restart.py](examples/training/restart.py) 导出。
+- `docs/.vitepress/theme/compiler.mjs` 实现编译缓存、融合访存、MLIR 优化顺序与编译成本实验。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可
