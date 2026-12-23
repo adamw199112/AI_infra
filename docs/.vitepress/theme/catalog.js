@@ -29,7 +29,11 @@ export const sections = [
   { id:'megatron', title:'Megatron 三维并行', brief:'进程分组与流水线微批', task:'把 16 个进程分成张量、数据和流水线并行组。选一个 Rank 找出它的通信伙伴，算清一次更新用掉多少样本。', color:'green', art:'training', labs:['mesh'] },
   { id:'fsdp', title:'FSDP 参数分片', brief:'参数聚合与峰值显存', task:'跟踪一层参数从本地分片到完整张量再回到分片的过程。调整分组粒度和预取，检查峰值能否放进显存。', color:'blue', art:'gpu', labs:['shards'] },
   { id:'precision', title:'混合精度训练', brief:'数值范围与损失缩放', task:'比较 FP16 和 BF16 的数值范围，跟踪梯度累积、反缩放和裁剪的顺序，找出哪些更新被跳过。', color:'purple', art:'optimization', labs:['scaler'] },
-  { id:'checkpoint', title:'检查点与故障恢复', brief:'状态保存与断点续训', task:'在一次模拟中断后选择完整的检查点，核对下一批样本，用两个新进程验证恢复结果与连续训练是否一致。', color:'orange', art:'practice', labs:['recovery'] }
+  { id:'checkpoint', title:'检查点与故障恢复', brief:'状态保存与断点续训', task:'在一次模拟中断后选择完整的检查点，核对下一批样本，用两个新进程验证恢复结果与连续训练是否一致。', color:'orange', art:'practice', labs:['recovery'] },
+  { id:'dynamo', title:'TorchDynamo 捕获', brief:'计算图、守卫与重编译', task:'给编译后端加一个计数器，区分同一次调用中的图中断和跨调用的重编译。改变批大小，检查缓存里哪张图能复用。', color:'green', art:'foundations', labs:['guards'] },
+  { id:'inductor', title:'Inductor 代码生成', brief:'前后向图与算子融合', task:'追踪反向传播需要的中间值。读一段生成的 C++，数出三个逐点运算融合前后的数组读写次数。', color:'blue', art:'optimization', labs:['fusion'] },
+  { id:'mlir', title:'MLIR 中间表示', brief:'SSA、方言与优化顺序', task:'顺着每个值的定义找到它的使用者。交换两条优化规则的执行顺序，找出保留下来的重复乘法，再验证整数结果。', color:'purple', art:'gpu', labs:['passes'] },
+  { id:'compile-eval', title:'编译效果验证', brief:'数值、梯度与编译成本', task:'找出前向值一致、反向梯度不同的输入。对照首次调用和预热后的记录，计算一批请求能否收回编译开销。', color:'orange', art:'practice', labs:['compile-cost'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -59,7 +63,11 @@ export const labs = [
   { id:'mesh', title:'三维并行分组实验', brief:'选一个 Rank，查看它的张量、数据和流水线并行组', color:'green', article:'pipeline-batches', distributed:true },
   { id:'shards', title:'FSDP 显存实验', brief:'逐组观察参数聚合和预取，比较常驻显存与临时峰值', color:'blue', article:'fsdp-peak', distributed:true },
   { id:'scaler', title:'损失缩放回放', brief:'逐次检查梯度峰值，跟踪跳过更新和缩放倍数的变化', color:'purple', article:'loss-scaling', distributed:true },
-  { id:'recovery', title:'断点恢复实验', brief:'切换检查点提交状态，追踪重启后要重放的数据和训练步', color:'orange', article:'restart-verification', distributed:true }
+  { id:'recovery', title:'断点恢复实验', brief:'切换检查点提交状态，追踪重启后要重放的数据和训练步', color:'orange', article:'restart-verification', distributed:true },
+  { id:'guards', title:'编译缓存回放', brief:'逐次检查形状和数据类型，找出触发重编译的输入', color:'green', article:'shape-guards', compiler:true },
+  { id:'fusion', title:'算子融合与访存', brief:'切换计算边界，逐段核对中间张量的读取和写回', color:'blue', article:'inductor-fusion', compiler:true },
+  { id:'passes', title:'MLIR 优化顺序实验', brief:'改写一段整数计算，观察优化顺序对冗余运算的影响', color:'purple', article:'mlir-passes', compiler:true },
+  { id:'compile-cost', title:'编译成本计算器', brief:'对比首次调用和预热后的耗时，估算重编译对总时间的影响', color:'orange', article:'compile-cost', compiler:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')

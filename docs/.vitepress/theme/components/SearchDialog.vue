@@ -3,19 +3,28 @@ import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import { BookOpen, Search, ArrowRight, FlaskConical, X } from '@lucide/vue'
 import { data as lessons } from '../lessons.data.js'
+import { data as fullText } from '../search.data.js'
 import { labs } from '../course'
 const emit = defineEmits(['close'])
 const modal = ref(null)
 const active = ref(0)
 const term = ref('')
 const router = useRouter()
-const items = [...lessons,...labs]
 const normalize = str => str.toLowerCase().replace(/[\s_-]+/g,'')
+const items = [...lessons,...labs].map(item=>({
+  item, title:normalize(item.title), summary:normalize(item.description||item.brief),
+  body:normalize(fullText[item.link]||'')
+}))
 const matches = computed(()=>{
   const q = normalize(term.value)
   if (!q) return [...lessons.slice(0,3),...labs]
-  const score = a => normalize(a.title).includes(q) ? 3 : normalize(a.description||a.brief).includes(q) ? 2 : normalize(a.text||'').includes(q) ? 1 : 0
-  return items.filter(score).sort((a,b)=>score(b)-score(a))
+  const groups = [[],[],[]]
+  for (const {item,title,summary,body} of items) {
+    if (title.includes(q)) groups[0].push(item)
+    else if (summary.includes(q)) groups[1].push(item)
+    else if (body.includes(q)) groups[2].push(item)
+  }
+  return groups.flat()
 })
 watch(term,()=>{active.value=0; nextTick(()=>modal.value.querySelector('.results')?.scrollTo(0,0))})
 function move(dir){

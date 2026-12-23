@@ -1,13 +1,14 @@
 <script setup>
 import { useData, withBase, useRoute } from 'vitepress'
-import { ref, onMounted, watch, provide, computed, onUnmounted } from 'vue'
+import { defineAsyncComponent, ref, onMounted, watch, provide, computed, onUnmounted } from 'vue'
 import { Menu, X, Search, Sun, Moon, ArrowLeft } from '@lucide/vue'
 import { repo } from './catalog'
 import Home from './components/Home.vue'
 import Library from './components/Library.vue'
 import Reader from './components/Reader.vue'
 import Labs from './components/Labs.vue'
-import SearchDialog from './components/SearchDialog.vue'
+
+const SearchDialog = defineAsyncComponent(() => import('./components/SearchDialog.vue'))
 
 const { isDark, frontmatter: fm, page } = useData()
 const route = useRoute()
