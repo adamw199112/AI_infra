@@ -2,7 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 84 课、32 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 92 课、36 个交互实验。
+- [第八期 · 集群网络](https://adamw199112.github.io/AI_infra/articles/ib-roce.html)从交换机排队讲到多机通信排查。用浏览器回放 135 轮双进程 CPU 实测，分辨进程晚到和通信耗时。
 - [第七期 · AI 编译器](https://adamw199112.github.io/AI_infra/articles/dynamo-graph.html)从计算图捕获讲到编译收益验证，配有 8 个标准库练习、4 个交互实验、4 个 PyTorch CPU 程序和 1 个 MLIR 示例。
 - [第六期 · 分布式训练](https://adamw199112.github.io/AI_infra/articles/megatron-mesh.html)从 16 个进程如何分组讲到训练中断后如何恢复。配有 8 个标准库练习、4 个交互实验和 3 个 PyTorch CPU 程序。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
@@ -92,6 +93,19 @@
 
 [实验说明](examples/README.md#第七期编译器实验)区分了标准库练习、PyTorch CPU 实验和 LLVM 工具。第 84 课的[计时摘要](examples/compiler/cpu-run.txt)与[逐轮记录](examples/compiler/cpu-rounds.csv)来自一次单线程 CPU 测量，可用计算器复算累计成本。
 
+## 第八期 · 集群网络与通信优化
+
+一次 AllReduce 多花了 5 毫秒，应该先查交换机，还是先查各进程什么时候进入通信？第 85–92 课沿着发送端、网卡、交换机和接收端逐步定位问题。四个实验均可在浏览器里运行。
+
+|课号|课程|交互实验|
+|---|---|---|
+|85–86|[InfiniBand 与 RoCEv2](docs/articles/ib-roce.md)、[多路突发与拥塞反馈](docs/articles/incast-queue.md)|[突发流量与排队](https://adamw199112.github.io/AI_infra/labs/incast.html)|
+|87–88|[RDMA 队列与缓冲区](docs/articles/rdma-queues.md)、[GPUDirect RDMA](docs/articles/gpudirect.md)|[显存直传与分块流水线](https://adamw199112.github.io/AI_infra/labs/gdr.html)|
+|89–90|[NCCL 拓扑](docs/articles/nccl-topology.md)、[nccl-tests 报告解读](docs/articles/nccl-tests.md)|[跨机归约环实验](https://adamw199112.github.io/AI_infra/labs/rails.html)|
+|91–92|[Gloo 双进程计时](docs/articles/gloo-timing.md)、[通信变慢排查](docs/articles/arrival-analysis.md)|[双进程通信时间线](https://adamw199112.github.io/AI_infra/labs/arrival.html)|
+
+[实验说明](examples/README.md#第八期集群网络实验)包含八个标准库练习、分块传输模拟、NCCL 合成报告解析和 Gloo 采样方法。最后一个实验读取[本机双进程 CPU 记录](docs/.vitepress/theme/gloo-trace.json)，可与 [Python 分析程序](examples/network/arrival.py)逐轮核对。实际多机带宽需要在目标集群测量。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -126,7 +140,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 85
+order: 93
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -145,6 +159,7 @@ minutes: 12
 - `docs/.vitepress/theme/performance.mjs` 实现转置访存、GEMM 分组、关键路径与通信重叠实验，逐桶回放可用 [overlap.py](examples/performance/overlap.py) 复核。
 - `docs/.vitepress/theme/training.mjs` 实现并行分组、FSDP 显存、损失缩放与断点恢复实验，恢复计划可用 [restart.py](examples/training/restart.py) 导出。
 - `docs/.vitepress/theme/compiler.mjs` 实现编译缓存、融合访存、MLIR 优化顺序与编译成本实验。
+- `docs/.vitepress/theme/network.mjs` 实现出口排队、分块传输、跨机归约环和 Gloo 时间线的计算，配套脚本见 [network](examples/network)。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可

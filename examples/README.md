@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 84 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 92 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -341,3 +341,61 @@ TORCHINDUCTOR_CACHE_DIR="$(mktemp -d)" python examples/compiler/benchmark.py --c
 [benchmark.py](compiler/benchmark.py) 在 CPU 上单独测包装与首次调用，再交替计时两种路径。默认 `--elements 262144 --rounds 20 --repeats 100`。`rounds.csv` 记录每轮先运行的路径和两组平均耗时，单位为纳秒。可对照[示例记录](compiler/cpu-rounds.csv)和[摘要](compiler/cpu-run.txt)。把本机的 `eager_us`、`warm_us`、`extra_us` 依次填入[编译成本计算器](https://adamw199112.github.io/AI_infra/labs/compile-cost.html)，选择实际调用次数。实验导出的关键点 CSV 给出模型的累计时间，与本机采集的逐轮计时分开保存。
 
 空的 Inductor 缓存目录用于观察首次调用，会保留本次运行生成的文件。需要测热缓存时，给两次独立进程设置相同的 `TORCHINDUCTOR_CACHE_DIR`，并记录其余依赖和输入是否一致。不要把 CPU 测量当成 GPU 性能结论。
+
+## 第八期集群网络实验
+
+### 第 85 至 92 课的标准库练习
+
+在仓库根目录运行。以下脚本与文章中的代码一一对应，不需要 GPU 或 RDMA 网卡。
+
+```sh
+python3 examples/lessons/85_ib_roce.py
+python3 examples/lessons/86_incast_queue.py
+python3 examples/lessons/87_rdma_queues.py
+python3 examples/lessons/88_gpudirect.py
+python3 examples/lessons/89_nccl_topology.py
+python3 examples/lessons/90_nccl_tests.py
+python3 examples/lessons/91_gloo_timing.py
+python3 examples/lessons/92_arrival_analysis.py
+```
+
+### 第 88 课的分块传输模拟
+
+```sh
+python3 examples/network/pipeline.py --chunks 4 --direct 20
+python3 examples/network/pipeline.py --chunks 4 --direct 12 --csv > pipeline.csv
+```
+
+先看第一条命令的最后一行。模型将 16 MB 消息拆成四块，主机中转用 1,132 μs，假设直传速率为 20 GB/s 时用 808 μs。第二条命令把直传速率降到 12 GB/s，打开 CSV，找到最后一块的结束时间。直传用时变为约 1,341.333 μs，中转时间不变。试着改变分块数，观察启动开销和流水线重叠如何影响结果。
+
+### 第 90 课的 NCCL 报告解析
+
+```sh
+python3 -I examples/network/read_nccl.py
+python3 -I examples/network/read_nccl.py /path/to/run.txt --ranks 8
+```
+
+第一条命令用[合成样本](network/nccl-sample.txt)演示表头、校验和带宽列的读法。第二条命令需要自行提供完整的 `all_reduce_perf` 输出，并将 `--ranks` 改为参测进程或设备的实际 rank 数。脚本只支持 nccl-tests v2.17.6 单组、按倍数扫描、启用校验的 `float sum` 双模式 13 列文本。它先检查扫描范围、单位和两列 `#wrong`，再展示带宽。脚本不会启动 NCCL，也没有在 GPU 集群上实测这份样本。
+
+### 第 91、92 课的 Gloo 实测与复算
+
+只复算[现成记录](../docs/.vitepress/theme/gloo-trace.json)时，Python 标准库就够了。
+
+```sh
+python3 examples/network/arrival.py
+python3 examples/network/arrival.py --bytes 4096 --late 1 --csv > late1.csv
+```
+
+第一条命令按组汇总到达差、最后进入至最后返回的时长和整个通信窗口，三列分别取中位数，单位为微秒。第二条命令保留 15 轮的纳秒数据，可与[时间线](https://adamw199112.github.io/AI_infra/labs/arrival.html)在相同条件下导出的 CSV 比较。`--late -1` 表示不加延迟，`0` 或 `1` 表示对应 rank 进入前等待 5 ms。4 KiB 消息下，未加延迟和 Rank 1 晚进两组的窗口中位数分别是 595.256 和 5,652.466 μs。
+
+要重新采样，在带有回环接口 `lo` 的 Linux 主机上准备 Python 3.12 和 CPU 版 PyTorch。选择尚不存在的输出文件名，以保留每次采样。
+
+```sh
+python3.12 -m venv .venv-network
+source .venv-network/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+OMP_NUM_THREADS=1 torchrun --standalone --nproc-per-node=2 examples/network/gloo_trace.py my-trace.json
+python examples/network/arrival.py my-trace.json
+```
+
+两个进程分别以 1 和 2 填充 FP32 张量，每轮核对求和结果为 3。4 KiB、256 KiB、4 MiB 各预热 5 轮，每种大小交替运行三种延迟条件，各 15 轮，共 135 轮正式记录。时间戳来自同一主机的单调时钟，含进程调度和 Gloo 开销。多机测试还需要处理时钟对齐和硬件路径差异，不能从这里推算 RDMA 带宽。

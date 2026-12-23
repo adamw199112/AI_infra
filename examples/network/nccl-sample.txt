@@ -1,0 +1,23 @@
+# SYNTHETIC teaching fixture, nccl-tests v2.17.6 format. No hardware was used.
+# Collective test starting: all_reduce_perf
+# nThread 1 nGpus 1 minBytes 4096 maxBytes 67108864 step: 128(factor) warmup iters: 5 iters: 20 agg iters: 1 validation: 1 graph: 0
+#
+#  Rank  0 Group  0 Pid   1000 on     mock-A device  0 [0000:10:00] Synthetic GPU
+#  Rank  1 Group  0 Pid   1001 on     mock-A device  1 [0000:20:00] Synthetic GPU
+#  Rank  2 Group  0 Pid   1002 on     mock-A device  2 [0000:30:00] Synthetic GPU
+#  Rank  3 Group  0 Pid   1003 on     mock-A device  3 [0000:40:00] Synthetic GPU
+#  Rank  4 Group  0 Pid   1004 on     mock-B device  0 [0000:10:00] Synthetic GPU
+#  Rank  5 Group  0 Pid   1005 on     mock-B device  1 [0000:20:00] Synthetic GPU
+#  Rank  6 Group  0 Pid   1006 on     mock-B device  2 [0000:30:00] Synthetic GPU
+#  Rank  7 Group  0 Pid   1007 on     mock-B device  3 [0000:40:00] Synthetic GPU
+#
+#                                                              out-of-place                       in-place
+#       size         count      type   redop    root     time   algbw   busbw  #wrong     time   algbw   busbw  #wrong
+#        (B)    (elements)                               (us)  (GB/s)  (GB/s)             (us)  (GB/s)  (GB/s)
+        4096          1024     float     sum      -1    20.00    0.20    0.36       0    19.00    0.22    0.38       0
+      524288        131072     float     sum      -1    80.00    6.55   11.47       0    82.00    6.39   11.19       0
+    67108864      16777216     float     sum      -1  6553.60   10.24   17.92       0  6400.00   10.49   18.35       0
+# Out of bounds values : 0 OK
+# Avg bus bandwidth    : 9.94394
+#
+# Collective test concluded: all_reduce_perf
