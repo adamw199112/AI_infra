@@ -10,7 +10,7 @@ export const level = lesson => lesson.level || '入门'
 const tracks = [
   { title:'第一期', subtitle:'基础入门', topics:['foundations','gpu','optimization','training','inference','practice'], picks:[1,4,7,10] },
   { title:'第二期', subtitle:'进阶实战', topics:['deploy','cuda','triton','attention','engine','collective'], picks:[13,17,21,25,29,33] },
-  { title:'第三期', subtitle:'推理优化', topics:['quant','speculative','inference-project'], picks:[37,40,43] }
+  { title:'第三期', subtitle:'推理优化', topics:['quant','speculative','inference-project','moe','long-context','distributed-inference'], picks:[37,40,43,45,48,51] }
 ]
 export const series = tracks.map(track => {
   const stages = sections.filter(s => track.topics.includes(s.id))

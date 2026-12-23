@@ -14,7 +14,10 @@ export const sections = [
   { id:'collective', title:'多卡训练与通信', brief:'从环形归约到 ZeRO', task:'追踪一个梯度分片的路径，验证两进程训练结果，按每张卡的显存和互连预算选择分片阶段。', color:'rose', art:'training', labs:['ring'] },
   { id:'quant', title:'权重量化', brief:'分组、误差与校准', task:'先把 4 位权重打包，再改变分组和离群值。对照权重误差与层输出误差，解释两者的区别。', color:'green', art:'optimization', labs:['quantization'] },
   { id:'speculative', title:'推测解码', brief:'验证草稿与修正概率', task:'跟踪草稿第一次出错的位置。用三个候选词计算接受与补采概率，再估算验证不同草稿长度的成本。', color:'blue', art:'inference', labs:['sampling','draft-cost'] },
-  { id:'inference-project', title:'推理优化实测', brief:'小模型的质量与延迟对照', task:'在 CPU 上训练一个双层 Transformer，比较五种权重表示和六种生成配置。复查原始数据，写出带有适用条件的选型结论。', color:'purple', art:'gpu', labs:['quantization','draft-cost'] }
+  { id:'inference-project', title:'推理优化实测', brief:'小模型的质量与延迟对照', task:'在 CPU 上训练一个双层 Transformer，比较五种权重表示和六种生成配置。复查原始数据，写出带有适用条件的选型结论。', color:'purple', art:'gpu', labs:['quantization','draft-cost'] },
+  { id:'moe', title:'MoE 与专家并行', brief:'路由、负载与跨卡通信', task:'跟随 8 个 Token 经过 4 个专家，找出因容量不足而截断的副本，再算出分发与回传需要多少字节。', color:'orange', art:'training', labs:['routing'] },
+  { id:'long-context', title:'长上下文优化', brief:'滑动窗口与上下文并行', task:'按层统计注意力配对数和 KV 缓存，比较全局与局部窗口，再把分片注意力还原成全局结果。', color:'cyan', art:'foundations', labs:['window'] },
+  { id:'distributed-inference', title:'分布式推理', brief:'多卡布局与阶段分离', task:'给八张卡安排推理任务，判断何时值得把预填充与解码放在不同设备。用两个本地进程验证 KV 传输。', color:'rose', art:'practice', labs:['handoff'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -29,7 +32,10 @@ export const labs = [
   { id:'ring', title:'Ring AllReduce 模拟器', brief:'逐轮查看分片归约和结果收集', color:'rose', article:'ring-allreduce', motion:true },
   { id:'quantization', title:'量化误差实验室', brief:'拖动离群值，比较分组大小与量化误差', color:'green', article:'quantization-error', project:true },
   { id:'sampling', title:'推测采样校验器', brief:'拆开接受与补采概率，验证最终分布', color:'blue', article:'speculative-sampling', project:true },
-  { id:'draft-cost', title:'草稿长度与延迟', brief:'对照接受概率、草稿成本与验证耗时', color:'purple', article:'draft-length', project:true }
+  { id:'draft-cost', title:'草稿长度与延迟', brief:'对照接受概率、草稿成本与验证耗时', color:'purple', article:'draft-length', project:true },
+  { id:'routing', title:'MoE 路由与专家负载', brief:'逐个追踪 Token 的去向，核算跨卡流量和被截断的副本', color:'orange', article:'expert-parallel', scaling:true },
+  { id:'window', title:'滑动窗口与 KV 缓存', brief:'调整全局层与局部层的比例，对照注意力配对数和缓存容量', color:'cyan', article:'sliding-window', scaling:true },
+  { id:'handoff', title:'KV 迁移成本计算器', brief:'改变带宽和复用比例，判断分离预填充与解码能否降低延迟', color:'rose', article:'prefill-decode-split', scaling:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
