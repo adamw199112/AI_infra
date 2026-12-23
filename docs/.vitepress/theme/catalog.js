@@ -17,7 +17,11 @@ export const sections = [
   { id:'inference-project', title:'推理优化实测', brief:'小模型的质量与延迟对照', task:'在 CPU 上训练一个双层 Transformer，比较五种权重表示和六种生成配置。复查原始数据，写出带有适用条件的选型结论。', color:'purple', art:'gpu', labs:['quantization','draft-cost'] },
   { id:'moe', title:'MoE 与专家并行', brief:'路由、负载与跨卡通信', task:'跟随 8 个 Token 经过 4 个专家，找出因容量不足而截断的副本，再算出分发与回传需要多少字节。', color:'orange', art:'training', labs:['routing'] },
   { id:'long-context', title:'长上下文优化', brief:'滑动窗口与上下文并行', task:'按层统计注意力配对数和 KV 缓存，比较全局与局部窗口，再把分片注意力还原成全局结果。', color:'cyan', art:'foundations', labs:['window'] },
-  { id:'distributed-inference', title:'分布式推理', brief:'多卡布局与阶段分离', task:'给八张卡安排推理任务，判断何时值得把预填充与解码放在不同设备。用两个本地进程验证 KV 传输。', color:'rose', art:'practice', labs:['handoff'] }
+  { id:'distributed-inference', title:'分布式推理', brief:'多卡布局与阶段分离', task:'给八张卡安排推理任务，判断何时值得把预填充与解码放在不同设备。用两个本地进程验证 KV 传输。', color:'rose', art:'practice', labs:['handoff'] },
+  { id:'kubernetes', title:'GPU 调度与发布', brief:'资源约束与滚动更新', task:'给双卡 Pod 寻找可用节点，检查启动探针和就绪条件，判断没有空闲卡时如何安全发布新版本。', color:'green', art:'gpu', labs:['placement'] },
+  { id:'observability', title:'推理服务监控', brief:'延迟、失败与错误预算', task:'将客户端记录和服务端指标对齐，合并两个副本的直方图，算出首字达标率和剩余错误预算。', color:'blue', art:'inference', labs:['slo'] },
+  { id:'autoscaling', title:'弹性扩缩容', brief:'队列、冷启动与容量', task:'从队列指标推导期望副本数，逐步回放一次流量突增，找出扩容已触发但新副本还不能接单的时间段。', color:'purple', art:'training', labs:['elasticity'] },
+  { id:'unit-economics', title:'成本与容量规划', brief:'按时交付与单位成本', task:'把启动中的 GPU 也计入成本。同一批请求分别采用四种策略，改变高峰时刻，比较按时交付的比例和账单。', color:'orange', art:'practice', labs:['unit-cost'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -35,7 +39,11 @@ export const labs = [
   { id:'draft-cost', title:'草稿长度与延迟', brief:'对照接受概率、草稿成本与验证耗时', color:'purple', article:'draft-length', project:true },
   { id:'routing', title:'MoE 路由与专家负载', brief:'逐个追踪 Token 的去向，核算跨卡流量和被截断的副本', color:'orange', article:'expert-parallel', scaling:true },
   { id:'window', title:'滑动窗口与 KV 缓存', brief:'调整全局层与局部层的比例，对照注意力配对数和缓存容量', color:'cyan', article:'sliding-window', scaling:true },
-  { id:'handoff', title:'KV 迁移成本计算器', brief:'改变带宽和复用比例，判断分离预填充与解码能否降低延迟', color:'rose', article:'prefill-decode-split', scaling:true }
+  { id:'handoff', title:'KV 迁移成本计算器', brief:'改变带宽和复用比例，判断分离预填充与解码能否降低延迟', color:'rose', article:'prefill-decode-split', scaling:true },
+  { id:'placement', title:'GPU 调度实验室', brief:'调整两台机器上的空闲卡数，找出双卡 Pod 排队的原因', color:'green', article:'gpu-scheduling', ops:true },
+  { id:'slo', title:'首字延迟与错误预算', brief:'合并两组延迟直方图，把失败请求也算进服务目标', color:'blue', article:'latency-slo', ops:true },
+  { id:'elasticity', title:'冷启动与扩容回放', brief:'逐段查看流量、就绪副本和积压，比较提前扩容的效果', color:'purple', article:'cold-start', ops:true },
+  { id:'unit-cost', title:'推理成本对照台', brief:'对比四种容量策略，调整高峰到达时间并导出明细', color:'orange', article:'capacity-replay', ops:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')

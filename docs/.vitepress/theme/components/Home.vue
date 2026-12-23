@@ -37,7 +37,7 @@ const next = computed(() => lessons.find(a => !completed.value.includes(a.id)))
         </div>
         <a :href="withBase(start.link)" class="text-link">从第 {{start.order}} 课开始 <ArrowRight :size="15"/></a>
       </div>
-      <div class="topic-grid">
+      <div class="topic-grid" :class="{paired:track.stages.length===4}">
         <a v-for="s in track.stages" :key="s.id" :class="['topic',s.color]" :href="withBase('/roadmap.html#'+s.id)">
           <div class="topic-label">STEP {{ two(sections.indexOf(s)+1) }}</div>
           <h3>{{ s.title }}</h3><p>{{ s.brief }}</p>
