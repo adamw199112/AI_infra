@@ -19,7 +19,7 @@ const read = computed(() => lessons.filter(l => completed.value.includes(l.id)).
     <p>{{fm.view==='articles' ? '按课号顺序阅读，或选择感兴趣的主题。' : '按主题安排学习，读完一篇后可在文末记录进度。'}}</p>
     <template v-if="fm.view==='articles'">
       <div class="filters">
-        <button v-for="s in [{id:'',title:'全部'},...sections]" :key="s.id" @click="current=s.id" :aria-pressed="s.id===current">
+        <button v-for="s in [{id:'',title:'全部'},...sections.filter(s=>lessons.some(l=>l.section===s.id))]" :key="s.id" @click="current=s.id" :aria-pressed="s.id===current">
           {{s.title}}
         </button>
       </div>
