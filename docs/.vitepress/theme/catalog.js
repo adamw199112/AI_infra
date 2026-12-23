@@ -37,7 +37,11 @@ export const sections = [
   { id:'fabric', title:'集群网络基础', brief:'InfiniBand、RoCE 与排队', task:'跟随一次跨机传输，从网卡端口走到交换机出口。改变同时发送的主机数，估算队列何时越过标记阈值。', color:'green', art:'training', labs:['incast'] },
   { id:'rdma', title:'RDMA 与显存直传', brief:'缓冲区、完成与分块传输', task:'辨认发送完成与对端消费的边界。将同一条消息拆成多块，对照主机中转流水线与 GPUDirect RDMA 路径。', color:'blue', art:'gpu', labs:['gdr'] },
   { id:'nccl', title:'NCCL 通信分析', brief:'归约环、拓扑与带宽读数', task:'用三种环顺序连接两台主机，统计每个出口要发送的字节，再检查 nccl-tests 的结果校验和带宽口径。', color:'purple', art:'optimization', labs:['rails'] },
-  { id:'comm-timing', title:'多进程通信诊断', brief:'到达时间差与同步等待', task:'用两个 CPU 进程完成对照实验。从原始记录重建每轮 AllReduce，解释哪个进程先进入，为什么它等得更久。', color:'orange', art:'practice', labs:['arrival'] }
+  { id:'comm-timing', title:'多进程通信诊断', brief:'到达时间差与同步等待', task:'用两个 CPU 进程完成对照实验。从原始记录重建每轮 AllReduce，解释哪个进程先进入，为什么它等得更久。', color:'orange', art:'practice', labs:['arrival'] },
+  { id:'dataset', title:'数据分片与采样', brief:'样本覆盖与批次边界', task:'给每个样本一个稳定编号。先分配给进程，再在进程内组批，逐个找出重复和遗漏的样本。', color:'green', art:'foundations', labs:['sampler'] },
+  { id:'loader', title:'DataLoader 与预取', brief:'进程调度与数据等待', task:'在第六批注入一次延迟，调整预取深度，看它能被之前多少步计算掩盖，再查清持续供给不足的情况。', color:'blue', art:'training', labs:['prefetch'] },
+  { id:'storage-io', title:'训练数据存储', brief:'小文件、打包与并发读取', task:'把小文件打包为连续记录，换算训练需要的请求数和字节数。逐台增加节点，找出先耗尽的共享资源。', color:'purple', art:'gpu', labs:['storage'] },
+  { id:'input-analysis', title:'训练吞吐诊断', brief:'预热、逐批等待与吞吐', task:'对照四种加载配置的逐批记录，分离预热时间和计时窗口。找出停顿最大的批次，再用总样本数和总耗时验证收益。', color:'orange', art:'practice', labs:['loader-trace'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -75,7 +79,11 @@ export const labs = [
   { id:'incast', title:'突发流量与排队', brief:'让多台主机同时发送，追踪出口队列、标记阈值与丢弃量', color:'green', article:'incast-queue', network:true },
   { id:'gdr', title:'显存直传与分块流水线', brief:'对照直达与主机中转路径，找出分块带来的收益和开销', color:'blue', article:'gpudirect', network:true },
   { id:'rails', title:'跨机归约环实验', brief:'调整八个进程的环顺序，计算跨机边数与节点出口负载', color:'purple', article:'nccl-topology', network:true },
-  { id:'arrival', title:'双进程通信时间线', brief:'回放 135 轮 Gloo 实测，区分进程到达时间差和同步返回耗时', color:'orange', article:'arrival-analysis', network:true }
+  { id:'arrival', title:'双进程通信时间线', brief:'回放 135 轮 Gloo 实测，区分进程到达时间差和同步返回耗时', color:'orange', article:'arrival-analysis', network:true },
+  { id:'sampler', title:'分布式采样与补齐', brief:'调整进程数和两层丢尾策略，逐批核对哪些样本重复或缺失', color:'green', article:'distributed-sampler', dataLab:true },
+  { id:'prefetch', title:'预取队列时间线', brief:'改变预取深度，观察一次慢批会让训练等多久', color:'blue', article:'async-prefetch', dataLab:true },
+  { id:'storage', title:'共享存储容量规划', brief:'在固定样本吞吐目标下，比较共享带宽和请求数两种上限', color:'purple', article:'shared-storage', dataLab:true },
+  { id:'loader-trace', title:'DataLoader 吞吐回放', brief:'对比四种加载配置的 432 批 CPU 记录，定位等待并导出逐批明细', color:'orange', article:'input-throughput', dataLab:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')

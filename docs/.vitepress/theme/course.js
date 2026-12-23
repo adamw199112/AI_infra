@@ -15,7 +15,8 @@ const tracks = [
   { title:'第五期', subtitle:'性能工程', topics:['cuda-kernels','triton-tuning','profiling','overlap'], picks:[61,63,65,67] },
   { title:'第六期', subtitle:'分布式训练', topics:['megatron','fsdp','precision','checkpoint'], picks:[69,71,73,75] },
   { title:'第七期', subtitle:'AI 编译器', topics:['dynamo','inductor','mlir','compile-eval'], picks:[77,79,81,83] },
-  { title:'第八期', subtitle:'集群网络', topics:['fabric','rdma','nccl','comm-timing'], picks:[85,87,89,91] }
+  { title:'第八期', subtitle:'集群网络', topics:['fabric','rdma','nccl','comm-timing'], picks:[85,87,89,91] },
+  { title:'第九期', subtitle:'数据管线', topics:['dataset','loader','storage-io','input-analysis'], picks:[93,95,97,99] }
 ]
 export const series = tracks.map(track => {
   const stages = sections.filter(s => track.topics.includes(s.id))

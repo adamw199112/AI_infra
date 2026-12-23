@@ -33,7 +33,7 @@ const next = computed(() => lessons.find(a => !completed.value.includes(a.id)))
       <div class="section-head"><h2>学习路线</h2><a class="text-link" :href="withBase('/roadmap.html')">查看完整路线 <ArrowRight :size="16"/></a></div>
       <div class="series" v-if="start">
         <div>
-          <button v-for="(t,i) in series" :key="t.title" :aria-pressed="i===selected" @click="selected=i">{{t.title}} · {{t.subtitle}}</button>
+          <button v-for="(t,i) in series" :key="t.title" :aria-pressed="i===selected" @click="selected=i" :aria-label="t.title+' · '+t.subtitle"><span>{{t.title}}</span> {{t.subtitle}}</button>
         </div>
         <a :href="withBase(start.link)" class="text-link">从第 {{start.order}} 课开始 <ArrowRight :size="15"/></a>
       </div>

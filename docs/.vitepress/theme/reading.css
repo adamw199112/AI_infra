@@ -130,15 +130,18 @@ dialog::backdrop { background:rgba(6,28,24,.4); backdrop-filter:blur(5px) }
   .topic-grid.paired { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .topic-grid.paired .topic img { width:122px; right:7% }
 }
-.series>div { flex:1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px }
-.series button { font-size:clamp(13px,1.02vw,14px); padding:9px 0; line-height:1.5 }
-@media(max-width:1280px) {
-  .series>div { grid-template-columns:repeat(4,minmax(0,1fr)) }
-}
-@media(max-width:800px) {
+.series>div { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); flex:1; gap:3px }
+.series button { font-size:14px; padding:8px 0; line-height:1.55; font-weight:500 }
+.series button span { display:block; font-size:12px; color:var(--muted); font-weight:400 }
+.series button[aria-pressed=true] span { color:inherit }
+@media(max-width:980px) {
   .series { justify-content:flex-end; gap:10px }
   .series>div { flex:0 0 100% }
 }
-@media(max-width:610px) {
-  .series>div { grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media(max-width:760px) {
+  .series>div { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .series button { font-size:13px; padding:6px 0 }
+}
+@media(min-width:501px) and (max-width:760px) {
+  .series button span { display:inline; margin-right:6px }
 }
