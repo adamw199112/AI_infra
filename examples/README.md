@@ -39,3 +39,17 @@ python examples/gpu/kernels.py flash --bench
 可选算子为 `add`、`softmax`、`rms`、`gemm`、`flash`。每项先检查最大绝对误差与逐元素容差。`--bench` 会换成更大的输入，报告 Triton 和 PyTorch 参考表达式的中位数、第 20 和第 80 百分位耗时，单位为毫秒。Triton 预分配输出，PyTorch 表达式可分配中间张量。请同时报告 GPU 型号、驱动、输入形状和数据类型。解释器或离线编译结果不能用来估算 GPU 吞吐。
 
 示例仅覆盖连续 FP16 张量、前向计算及文中给出的形状。Flash 示例限单头、方形因果掩码、无 dropout。请独立验证业务输入、其他硬件和软件版本。
+
+## 第 32 课 · 前缀缓存
+
+在独立的 vLLM 0.11.2 环境中按[第 15 课](../docs/articles/vllm-serve.md)启动指定的本机模型，按[第 32 课](../docs/articles/prefix-caching.md)分别打开和关闭前缀缓存。`python examples/prefix_probe.py` 向本机 8000 端口串行发送 1 次预热、两组各 12 次合成请求，报告可见首字等待和计数器增量。不要和其他流量混测。
+
+## 第 35 课 · 分布式训练
+
+可复用上面的 CPU 环境。双进程脚本拟合 y = 3x + 2，检查梯度更新结果和参数副本。需要端口可用的本地环境。
+
+```bash
+OMP_NUM_THREADS=1 torchrun --standalone --nproc-per-node=2 examples/ddp_train.py
+```
+
+NVIDIA 双卡环境中使用具备 NCCL 的 PyTorch，命令末尾追加 `--cuda`。详见[第 35 课](../docs/articles/ddp.md)。

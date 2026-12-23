@@ -2,9 +2,24 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存与多卡并行。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中按六个主题阅读。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。两期共 36 课、10 个交互实验。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
+
+## 第二期 · 从模型部署到性能优化
+
+从[第 13 课](https://adamw199112.github.io/AI_infra/articles/benchmark-report.html)开始，也可以按下表选读。每课提供前置知识、图解、可独立执行的 Python 练习、分级自测和原始参考资料。
+
+|课号|专题|动手任务|
+|---|---|---|
+|13–16|[部署与压测](docs/articles/benchmark-report.md)|核算模型存储，启动 vLLM，对照延迟目标选并发|
+|17–20|[CUDA 与性能分析](docs/articles/cuda-vector-add.md)|编译向量加法，模拟 Warp 调度和访存，读 Nsight 报告|
+|21–24|[Triton 算子](docs/articles/triton-intro.md)|用掩码处理尾块，写归约、融合和分块矩阵乘|
+|25–28|[Attention 优化](docs/articles/attention.md)|从显式注意力推导在线归一化，核对 Triton 输出|
+|29–32|[vLLM 引擎](docs/articles/vllm-request.md)|沿 v0.11.2 的 V1 路径跟踪调度与缓存页|
+|33–36|[多卡训练与通信](docs/articles/ring-allreduce.md)|手算环形归约，训练两个 DDP 副本，估算 ZeRO 显存|
+
+[代码目录](examples/README.md)区分标准库练习、CPU 验证与 GPU 测量。[实验室](https://adamw199112.github.io/AI_infra/labs/)新增六个可暂停、调参、单步和重置的模拟器。模拟器展示原理，不提供硬件性能预测。
 
 ## 本地运行
 
@@ -40,17 +55,19 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 13
-title: 如何读懂一次推理压测？
-description: 从延迟分布判断服务容量。
-section: practice
-minutes: 6
+order: 37
+title: 怎样验证训练吞吐？
+description: 从迭代记录估计每秒有效样本数。
+section: collective
+level: 进阶
+minutes: 12
 ---
 ```
 
-主题标识可选 `foundations`、`gpu`、`optimization`、`training`、`inference` 和 `practice`。文章正文从二级标题开始，可使用 KaTeX 公式、Mermaid 流程图、独立运行的 Python 代码块和可展开的自测答案。示例格式见 [GPU 体系结构](docs/articles/gpu-architecture.md)。
+主题标识与实验的注册表见 [catalog.js](docs/.vitepress/theme/catalog.js)。文章正文从二级标题开始，可使用 KaTeX 公式、Mermaid 流程图、独立运行的 Python 代码块和可展开的自测答案。示例格式见 [GPU 体系结构](docs/articles/gpu-architecture.md)。
 
 - `docs/.vitepress/theme/components` 存放页面组件。
+- `docs/.vitepress/theme/simulations.mjs` 存放六个逐步模拟器的状态更新逻辑。
 - `docs/.vitepress/theme/metrics.mjs` 存放显存与 Roofline 计算公式。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
