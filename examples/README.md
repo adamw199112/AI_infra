@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。`lessons/` 中每课一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 60 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -99,3 +99,36 @@ python3 examples/lessons/52_prefill_decode_split.py
 |32|0 B|32|
 
 表中不计帧头和确认消息。这个缩小的示例验证数据交接，不衡量 GPU 互连速度。修改 `POSITIONS//2` 为 `POSITIONS-1`，预测第二次还要发送多少字节，再运行检查。
+
+## 第 53 至 60 课 · 生产实践
+
+这八个练习可在本机离线执行。先从两台四卡机器上分配双卡 Pod，再检查滚动更新、延迟分布和扩容决策。文章中的 Kubernetes 和 PromQL 示例另需相应环境。
+
+```bash
+python3 examples/lessons/53_gpu_scheduling.py
+python3 examples/lessons/54_inference_rollout.py
+python3 examples/lessons/55_inference_metrics.py
+python3 examples/lessons/56_latency_slo.py
+python3 examples/lessons/57_autoscaling.py
+python3 examples/lessons/58_cold_start.py
+python3 examples/lessons/59_inference_cost.py
+python3 examples/lessons/60_capacity_replay.py
+```
+
+### 第四期回放与导出
+
+[第 60 课](../docs/articles/capacity-replay.md)的[完整回放程序](production/replay.py)使用先进先出队列逐条追踪请求。先比较四种策略，再把实际高峰推迟一分钟，保留原定的预热计划。
+
+```bash
+python3 examples/production/replay.py
+python3 examples/production/replay.py --delay 60 --price 3 --target 95
+python3 examples/production/replay.py --delay 60 --csv > python-60.csv
+```
+
+- 五分钟分为 10 个 30 秒的时间桶。普通桶到达 90 条请求，连续三个高峰桶各到达 210 条，总计 1,260 条。`--delay` 可选 0、30、60 秒。
+- 每个副本占两张 GPU，启动用两桶，就绪后每桶最多完成 60 条。启动和空闲都收费。`--price` 是每张卡每小时的假设单价，默认 3 元，可取 1 到 20 的整数。
+- `--target` 是要求在到达桶内完成的最低百分比，默认 95，可取 50 到 100 的整数。回放只在按时率达标且期末队列清空的策略中选费用最低者。这个指标与[第 56 课的首字达标率](../docs/articles/latency-slo.md)分开计算。
+
+策略 2、3 分别从两个、三个副本起步，有积压时逐次扩到最多四个。策略 4 常驻四个副本。策略 0 常驻两个，额外两个只在第 1–5 桶计费，第 3–5 桶接单。按默认参数，高峰准时到来时策略 0 以 1.50 元通过。高峰推迟 60 秒时，该策略只按时完成 720 条，期末还有 90 条积压，此时策略 4 以 2.00 元通过。
+
+加上 `--csv` 后程序向标准输出写入表头和 40 行明细。可在[推理成本对照台](https://adamw199112.github.io/AI_infra/labs/unit-cost.html)使用相同的高峰延迟和单价，按 `policy` 与 `slot` 对照两份导出结果。检查每种策略的 `served` 总和加上最后一桶的 `queue` 是否为 1,260，再核算按时完成量 `sameSlot` 和逐桶费用 `slotCostCNY`。合成负载和线性分摊的费用只用于比较策略，实际部署需按实测吞吐、启动耗时与计费规则重算。

@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
-import { readdirSync } from 'node:fs'
+import { csv, compare } from '../docs/.vitepress/theme/operations.mjs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 const base=process.env.TEST_URL || 'http://127.0.0.1:3000/AI_infra/'
 const dist='docs/.vitepress/dist'
@@ -107,11 +108,11 @@ try {
   await $('.topic-grid a[href$="#engine"]').click()
   await page.waitForFunction(()=>document.querySelector('#engine')?.getBoundingClientRect().top<innerHeight)
   await goto('articles/')
-  assert.equal(await $('.article-link').count(),52)
+  assert.equal(await $('.article-link').count(),60)
   await $('.filters button').filter({hasText:'Triton 算子'}).click()
   assert.equal(await $('.article-link').count(),4)
   await goto('labs/')
-  assert.equal(await $('.lab-card').count(),16)
+  assert.equal(await $('.lab-card').count(),20)
   await page.setViewportSize({width:320,height:844})
   for (const id of ['warps','access','tiles','flash','pages','ring']) {
     await goto('labs/'+id+'.html')
@@ -205,7 +206,59 @@ try {
   await $('.further').click()
   await page.waitForSelector('article h1:has-text("Prefill 和 Decode")')
   assert.match(await $('.article-meta').innerText(),/第 52 课/)
-  console.log('All three learning paths and all 16 labs passed.')
+  await goto('')
+  await page.getByRole('button',{name:'第四期 · 生产实践'}).click()
+  assert.equal(await $('.topic-grid a').count(),4)
+  assert.equal(await $('.home-lower .lab-icon').count(),4)
+  await $('.series a').click()
+  await page.waitForURL('**/articles/gpu-scheduling.html')
+  await page.waitForSelector('article h1:has-text("Pending")')
+  assert.match(await $('.article-meta').innerText(),/第 53 课/)
+  const ops = () => $('.summary-ops strong').allTextContents()
+  const openLab = async id => {
+    await goto('labs/'+id+'.html')
+    assert.equal(await $('.ops label').count(),3,id)
+    assert.equal(await $('.ops .export').count(),id==='unit-cost'?1:0,id)
+  }
+  await openLab('placement')
+  assert.deepEqual(await ops(),['2','0','1'])
+  await page.getByRole('button',{name:'两卡同机'}).click()
+  assert.deepEqual(await ops(),['2','1','0'])
+  await page.getByRole('button',{name:'每机空两卡'}).click()
+  assert.deepEqual(await ops(),['4','2','0'])
+  await reset()
+  assert.equal((await ops())[2],'1')
+  await openLab('slo')
+  assert.deepEqual(await ops(),['83 / 100','83%','1.911 秒'])
+  assert.match(await $('.ops .budget').innerText(),/已超出 12 条/)
+  await page.getByRole('slider',{name:/失败或超时/}).fill('0')
+  assert.deepEqual(await ops(),['83 / 96','86.46%','1.911 秒'])
+  await page.getByLabel('首字时限').selectOption('2')
+  assert.match(await $('.ops .budget').innerText(),/剩余 0 条/)
+  await openLab('elasticity')
+  assert.deepEqual(await ops(),['2 个','270 条','270 条'])
+  await page.getByRole('button',{name:'下一桶'}).click()
+  assert.deepEqual(await ops(),['3 个','180 条','270 条'])
+  await $('.ops .chart button').last().click()
+  assert.equal((await ops())[1],'0 条')
+  await openLab('unit-cost')
+  assert.deepEqual(await ops(),['按计划预热','¥1.50','100%'])
+  await page.getByLabel('高峰延后').selectOption('2')
+  assert.deepEqual(await ops(),['常驻 4 个','¥2.00','100%'])
+  assert.match(await $('.plan[aria-pressed=true]').innerText(),/90/)
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),page.getByRole('button',{name:'导出逐桶 CSV'}).click()
+  ])
+  assert.equal(readFileSync(await download.path(),'utf8'),csv(compare(2,3,95).plans))
+  await page.getByRole('slider',{name:/按时率目标/}).fill('55')
+  assert.equal((await ops())[0],'从 3 扩容')
+  assert.match(await $('.ops .detail').innerText(),/仍有 90 条积压，不能入选/)
+  await reset()
+  assert.equal((await ops())[0],'按计划预热')
+  await $('.further').click()
+  await page.waitForSelector('article h1:has-text("预扩容还划算吗")')
+  assert.match(await $('.article-meta').innerText(),/第 60 课/)
+  console.log('All four learning paths and all 20 labs passed.')
   assert.deepEqual(errors,[])
   console.log('Interactions, navigation, article progress and theme passed.')
 } finally {

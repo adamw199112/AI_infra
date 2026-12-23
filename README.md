@@ -1,9 +1,9 @@
 # AI Infra Lab
 
-中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存与多卡并行。入门练习只需要 Python 3，交互实验在浏览器本地运行。
+中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 52 课、16 个交互实验。
-- 最近更新的[第 45–52 课](https://adamw199112.github.io/AI_infra/articles/moe-routing.html)讲解 MoE、长上下文和分布式推理，配有 8 个标准库练习、3 个交互实验和一个双进程通信示例。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 60 课、20 个交互实验。
+- 新增的[第四期 · 生产实践](https://adamw199112.github.io/AI_infra/articles/gpu-scheduling.html)从双卡 Pod 排队讲到高峰扩容和计费，配有 8 个标准库练习、4 个交互实验和一份可导出 CSV 的回放程序。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
 
@@ -39,6 +39,19 @@
 
 第 45–52 课的容量和延迟来自教学算例。[双进程实验](examples/scaling/handoff.py)使用本机 TCP 回环，核对前缀复用前后的 KV 字节数和数据顺序。运行时只需 Python 3.10 或更高版本，不依赖 GPU。
 
+## 第四期 · 生产实践
+
+两台四卡机器能否在发布新版本的同时接住流量高峰？第 53–60 课从节点上的空闲卡数出发，逐步核对服务质量、启动时间和费用。
+
+|课号|专题|配套实验|
+|---|---|---|
+|53–54|[GPU 调度](docs/articles/gpu-scheduling.md)与[滚动发布](docs/articles/inference-rollout.md)|[GPU 调度实验室](https://adamw199112.github.io/AI_infra/labs/placement.html)|
+|55–56|[推理服务监控](docs/articles/inference-metrics.md)与[延迟目标](docs/articles/latency-slo.md)|[首字延迟与错误预算](https://adamw199112.github.io/AI_infra/labs/slo.html)|
+|57–58|[队列驱动的弹性扩缩容](docs/articles/autoscaling.md)与[冷启动](docs/articles/cold-start.md)|[冷启动与扩容回放](https://adamw199112.github.io/AI_infra/labs/elasticity.html)|
+|59–60|[单位成本](docs/articles/inference-cost.md)与[容量策略对照](docs/articles/capacity-replay.md)|[推理成本对照台](https://adamw199112.github.io/AI_infra/labs/unit-cost.html)|
+
+用 Python 3.10+ 在仓库根目录运行 `python3 examples/production/replay.py`，再加上 `--delay 60`，比较高峰晚到一分钟时哪些策略还能按时交付。回放使用合成请求和假设单价，无需 GPU 或 Kubernetes 集群。详见[复现与 CSV 导出说明](examples/README.md#第四期回放与导出)。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -73,7 +86,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 53
+order: 61
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -88,6 +101,7 @@ minutes: 12
 - `docs/.vitepress/theme/simulations.mjs` 存放六个逐步模拟器的状态更新逻辑。
 - `docs/.vitepress/theme/metrics.mjs` 存放显存与 Roofline 计算公式。
 - `docs/.vitepress/theme/inference.mjs` 和 `scaling.mjs` 分别实现量化与推测解码实验、专家路由与缓存实验的计算逻辑。
+- `docs/.vitepress/theme/operations.mjs` 实现 GPU 调度、错误预算、扩容和成本回放，配套的 Python 程序见 [replay.py](examples/production/replay.py)。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可
