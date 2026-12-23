@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { quantize, sampleWeights, target, sampling, costs } from '../docs/.vitepress/theme/inference.mjs'
 
 test('symmetric quantization handles ties, zero groups, storage and clipping bounds', ()=>{
@@ -34,4 +35,36 @@ test('draft model checks both probability endpoints and allows the baseline to w
   const {results} = costs(.8,.1,.05)
   assert.ok(Math.abs(results[4].speed-2.101)<1e-9)
   for(const {k,output} of results)assert.ok(Math.abs(output-(1-.8**(k+1))/.2)<1e-12)
+})
+
+test('lessons 43 and 44 report the archived weight metrics and measured decode medians', ()=>{
+  const read = file => readFileSync(new URL('../'+file, import.meta.url),'utf8')
+  const {config,weights,decode} = JSON.parse(read('examples/inference/results.json'))
+  const quality = read('docs/articles/quantization-benchmark.md')
+  const speed = read('docs/articles/speculative-benchmark.md')
+  assert.equal(weights.length,5)
+  assert.equal(decode.length,6)
+  assert.equal(weights[0].bytes,4*config.parameters)
+  for (const row of weights) {
+    const group = row.group==='-' ? '' : row.group==='row' ? ' 逐行' : ' 组长 '+row.group
+    const label = row.bits===32 ? 'FP32' : 'INT'+row.bits+group
+    const pct = x=>(100*x).toFixed(2)+'%'
+    const cells = [label,(row.bytes/1024).toFixed(2),Math.exp(row.nll).toFixed(4),
+                   pct(row.accuracy),pct(row.agreement)]
+    assert.ok(quality.includes('|'+cells.join('|')+'|'),label)
+  }
+  const names = {base:'常规解码',plus_one:'固定加一',delta:'差值外推'}
+  for (const row of decode) {
+    assert.equal(row.calls+row.accepted,decode[0].calls)
+    assert.ok(row.accepted<=row.proposed && row.proposed<=row.calls*row.k)
+    const times = [...row.samples_ms].sort((a,b)=>a-b)
+    assert.equal(times.length,config.repeats)
+    const median = (times[Math.floor((times.length-1)/2)]+times[Math.floor(times.length/2)])/2
+    assert.equal(median,row.median_ms)
+    const ratio = decode[0].median_ms/median
+    assert.equal(ratio,row.speedup)
+    const accepted = row.k ? row.accepted+' / '+row.proposed : '—'
+    const cells = [names[row.method],row.k,accepted,row.calls,median.toFixed(2),ratio.toFixed(2)+'×']
+    assert.ok(speed.includes('|'+cells.join('|')+'|'),cells.join(' '))
+  }
 })

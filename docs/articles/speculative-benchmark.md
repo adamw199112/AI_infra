@@ -10,7 +10,7 @@ minutes: 13
 
 > 先读 [第 42 课 · 草稿越长，推理就越快吗？](./draft-length.md) 和 [第 43 课 · CPU 实测，INT4 的正确率相同意味着什么？](./quantization-benchmark.md)
 
-一套推测解码实现把目标模型的前向次数从 256 次降到 39 次。另一个实现也用四枚草稿，却需要 207 次前向。两者的差距来自哪里？本课先证明每个输出都没变，再讨论速度。
+同样生成 256 个 Token，同样每轮最多提议 4 个候选，一种规则需要调用目标模型 207 次，另一种只需 60 次。换成每轮最多 8 个候选，后者又降到 39 次。这些差距从哪里来？先逐个核对输出，再把草稿质量和草稿长度分开比较。
 
 ## 固定模型和输入
 
@@ -35,7 +35,7 @@ $$
 
 ## 实验 · 从原始数据复算中位数
 
-[完整实验程序](https://github.com/adamw199112/AI_infra/blob/main/examples/inference/run.py) 和 [原始 JSON 记录](https://github.com/adamw199112/AI_infra/blob/main/examples/inference/results.json) 随课程一起提供。 在第 43 课环境中执行 `python examples/inference/run.py > my-run.json`。下方列出本次基线和差值草稿长度 8 的全部耗时，单位为毫秒。
+[完整实验程序](https://github.com/adamw199112/AI_infra/blob/main/examples/inference/run.py) 和 [原始 JSON 记录](https://github.com/adamw199112/AI_infra/blob/main/examples/inference/results.json) 随课程一起提供。在第 43 课环境中执行 `python examples/inference/run.py > my-run.json`。下方列出本次基线和差值草稿长度 8 的全部耗时，单位为毫秒。
 
 ```python
 from statistics import median
@@ -64,6 +64,8 @@ assert round(median(base)/median(delta8),2)==6.49
 |差值外推|8|217 / 249|39|12.77|6.49×|
 
 同样是 K=4，差值外推少调用 147 次目标模型。把差值规则从 4 增到 8，接受占提议的比例反而下降，但每次调用平均产出由 4.27 提升到 6.56。仅按接受率排序会漏掉这种变化。
+
+还可以把时间拆开。常规解码每次前向连同周边操作平均花费 $82.86/256\approx0.324$ ms。差值外推 K=8 时，每轮花费 $12.77/39\approx0.327$ ms。单轮略慢，整段生成却更快，因为它少跑了 217 轮。这里用整段耗时的中位数除以固定轮数，无法据此推断某一轮的尾延迟。
 
 ## 为什么这组数据不能直接用于线上容量规划
 
