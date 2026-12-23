@@ -1,0 +1,58 @@
+.lab-grid,.values,.sm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
+.lab-card,.results-card,.inputs,.gpu-map { padding:30px; border:1px solid var(--border); border-radius:16px }
+.lab-card { background:linear-gradient(115deg,var(--paper),color-mix(in srgb,var(--tone) 6%,var(--paper))) }
+.lab-card .lab-icon { height:48px; width:48px; margin-bottom:28px; border-radius:12px }
+.lab-icon svg { width:56%; height:56% }
+.lab-card h2 { font-size:23px }
+.lab-card p,.experiment p,.notes p { color:var(--body); margin:10px 0 24px; line-height:1.85 }
+.lab-card .text-link { color:var(--tone) }
+.back { margin-bottom:30px }
+.further { margin-top:26px }
+.experiment { grid-template-columns:1.12fr 1fr; align-items:start }
+.roof { grid-template-columns:.83fr 1.17fr }
+.experiment h2 { font-size:20px }
+.experiment label { display:block; font-size:14px; color:var(--body); font-weight:500 }
+.experiment small { display:block; margin-top:6px }
+.experiment small,.experiment .warn { color:#c05328 }
+.dark .experiment small,.dark .experiment .warn { color:#ffbc88 }
+.experiment input,.experiment select { display:block; margin-top:7px; width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border); background:var(--wash); color:var(--ink); font-size:16px; font-variant-numeric:tabular-nums; min-height:45px; accent-color:var(--accent) }
+.roof label { margin:16px 0 }
+.experiment input:invalid { border-color:#d07548 }
+.results-card { background:linear-gradient(160deg,var(--tint),var(--wash) 85%); overflow-wrap:anywhere }
+.results-card h3 { margin:15px 0; font-size:17px }
+.big-value { color:var(--accent); margin:12px 0 20px; font-weight:600 }
+.big-value output { font-size:clamp(36px,3vw,44px); font-weight:730; line-height:1.3; letter-spacing:-.04em }
+.breakdown,.stack { display:flex; justify-content:space-between }
+.stack { height:13px; border-radius:6px; overflow:hidden; margin:22px 0 20px }
+.stack i { background:var(--accent) }
+.stack i:nth-child(2) { background:#739bef }
+.stack i:nth-child(3) { background:#bf9aef }
+.breakdown { font-size:15px; padding:12px 0; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums }
+.breakdown strong { font-weight:600 }
+.experiment .feedback { background:var(--paper); padding:14px 18px; font-size:15px; border-radius:10px; margin:22px 0 0 }
+.notes { margin-top:34px; padding-top:24px; border-top:1px solid var(--border) }
+.notes p,.plot+p { font-size:15px; margin:10px 0 }
+.plot { width:100%; fill:var(--body); font-size:13px }
+.gpu-map { display:flex; flex-direction:column; text-align:center }
+.gpu-map p { font-size:14px; margin:0 0 14px }
+.sm { border-radius:14px; padding:16px; gap:12px; border:1px dashed var(--accent); background:var(--tint) }
+.sm button:first-child { grid-column:1/-1 }
+.gpu-map button { padding:12px 6px; border-radius:8px; font-size:15px; font-weight:600; border:1px solid var(--border); background:var(--paper) }
+.gpu-map button:hover { border-color:var(--accent) }
+.gpu-map button[aria-pressed=true] { color:white; background:var(--solid) }
+.bus { align-self:center; width:58%; height:22px; background:repeating-linear-gradient(to right,var(--accent),var(--accent) 2px,transparent 2px,transparent 9%); opacity:.32 }
+@media(max-width:850px) {
+  .experiment { grid-template-columns:100% }
+  .experiment .values { gap:15px }
+  .lab-card,.results-card,.inputs,.gpu-map { padding:22px }
+}
+@media(max-width:620px) {
+  .lab-grid { grid-template-columns:100%; gap:15px }
+  .experiment .values { gap:12px }
+  .experiment label { font-size:13px }
+  .lab-card,.results-card,.inputs,.gpu-map { padding:18px }
+  .lab-card .lab-icon { margin-bottom:18px }
+  .sm { gap:8px; padding:10px }
+  .gpu-map button { font-size:13px }
+  .plot { font-size:15px }
+}

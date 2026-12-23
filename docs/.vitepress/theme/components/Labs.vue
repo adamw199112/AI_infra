@@ -1,0 +1,37 @@
+<script setup>
+import { computed } from 'vue'
+import { useData, withBase } from 'vitepress'
+import { ArrowRight, ArrowLeft } from '@lucide/vue'
+import { labs, labById } from '../catalog'
+import { data as lessons } from '../lessons.data.js'
+import LabIcon from './LabIcon.vue'
+import Calculator from './Calculator.vue'
+import GpuMap from './GpuMap.vue'
+import Roofline from './Roofline.vue'
+const { frontmatter: fm } = useData()
+const lab = computed(()=>labById(fm.value.lab))
+const related = computed(()=>lessons.find(l=>l.id === lab.value.article))
+</script>
+<template>
+  <div class="wrap page-start library">
+    <template v-if="!lab">
+      <div class="overline">INTERACTIVE LABS</div>
+      <h1>交互实验室</h1>
+      <p>调整参数，观察结果。所有计算均在你的浏览器内完成，无需 GPU。</p>
+      <div class="lab-grid">
+        <a v-for="item in labs" :key="item.id" :href="withBase(item.link)" :class="['lab-card',item.color]">
+          <LabIcon :lab="item"/><h2>{{item.title}}</h2><p>{{item.brief}}</p>
+          <span class="text-link">开始实验 <ArrowRight :size="16"/></span>
+        </a>
+      </div>
+    </template>
+    <template v-else>
+      <a class="text-link back" :href="withBase('/labs/')"><ArrowLeft :size="16"/>全部实验</a>
+      <h1>{{lab.title}}</h1><p>{{lab.brief}}</p>
+      <GpuMap v-if="lab.id==='architecture'"/>
+      <Roofline v-else-if="lab.id==='roofline'"/>
+      <Calculator v-else :only-kv="lab.id==='kv-cache'"/>
+      <a class="text-link further" :href="withBase(related.link)">延伸阅读 · {{related.title}} <ArrowRight :size="17"/></a>
+    </template>
+  </div>
+</template>
