@@ -12,21 +12,29 @@ const dist='docs/.vitepress/dist'
 const urls=readdirSync(dist,{recursive:true}).filter(f=>f.endsWith('.html') && f!=='404.html')
   .map(f=>f.replace(/\\/g,'/').replace(/(^|\/)index\.html$/,'$1'))
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'})
-const page=await browser.newPage({locale:'zh-CN',permissions:['clipboard-read','clipboard-write']})
-page.setDefaultTimeout(5000)
 const errors=[]
-page.on('pageerror',e=>errors.push(e.message))
-page.on('console',m=>{if(m.type()==='error')errors.push([page.url(),m.text().slice(0,220)])})
-page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
-const $=s=>page.locator(s)
-const goto=async path=>{
-  await page.goto(base+path)
-  await page.waitForSelector('main h1')
-  await page.waitForSelector('.bar[data-ready=true]')
+
+// Isolate the four layout sweeps and the interactive session. Each session
+// reports errors to the same list without retaining the previous tab's history.
+async function newSession(){
+  const page=await browser.newPage({locale:'zh-CN',permissions:['clipboard-read','clipboard-write']})
+  page.setDefaultTimeout(5000)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push([page.url(),m.text().slice(0,220)])})
+  page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
+  const $=s=>page.locator(s)
+  const goto=async path=>{
+    await page.goto(base+path)
+    await page.waitForSelector('main h1')
+    await page.waitForSelector('.bar[data-ready=true]')
+  }
+  return {page,$,goto}
 }
+
 try {
   const anchors=new Map(), destinations=new Set()
   for(const width of process.env.INTERACTIONS ? [] : [1366,768,320,390]) {
+    const {page,$,goto}=await newSession()
     await page.setViewportSize({width,height:900})
     for (const path of urls) {
       await goto(path)
@@ -49,6 +57,7 @@ try {
         }
       }
     }
+    await page.close()
     console.log(width,'px:',urls.length,'pages passed')
   }
   for(const dest of destinations){
@@ -57,6 +66,7 @@ try {
     if(id)assert.ok(anchors.get(url).includes(decodeURIComponent(id)),'missing anchor '+dest)
   }
   console.log('Local destinations checked:', destinations.size)
+  const {page,$,goto}=await newSession()
   await page.setViewportSize({width:390,height:844})
   await goto('')
   await $('.mobile').click()
