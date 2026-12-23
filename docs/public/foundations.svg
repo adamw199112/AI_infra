@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 126" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="top" x2="1" y2=".8"><stop stop-color="white"/><stop offset=".4" stop-color="#d9fff2"/><stop offset="1" stop-color="#68e5ba"/></linearGradient>
+    <linearGradient id="left" x2=".7" y2="1"><stop stop-color="#d9fff2"/><stop offset="1" stop-color="#68e5ba"/></linearGradient>
+    <linearGradient id="right" x2=".2" y2="1"><stop stop-color="#68e5ba"/><stop offset="1" stop-color="#13ba88"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#13ba88" stop-opacity=".33"/><stop offset="1" stop-color="#13ba88" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="70" cy="94" rx="62" ry="25" fill="url(#shadow)"/>
+  <path d="m4 77 62 33 67-36M8 55l62-33 66 35" stroke="#68e5ba" stroke-dasharray="3 4" opacity=".7"/>
+  <path d="M23 29h6m-3 -3v6m86 52h7m-3.5 -3.5v7" stroke="#13ba88"/>
+  <circle cx="103" cy="19" r="2" fill="#68e5ba"/><circle cx="22" cy="91" r="2" fill="#13ba88"/><g transform="translate(70 60)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(47 72)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(93 72)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(70 84)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(70 35)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(47 47)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(93 47)" stroke="#13ba88" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="url(#left)"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="url(#right)"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="url(#top)"/></g><g transform="translate(70 59)" stroke="#ffffff" stroke-width=".85">
+    <path d="M-21 0v21l21 10.92V10.92Z" fill="#13ba88"/>
+    <path d="M21 0v21l-21 10.92V10.92Z" fill="#058660"/>
+    <path d="M0 -10.92L21 0 0 10.92 -21 0Z" fill="#68e5ba"/></g></svg>
