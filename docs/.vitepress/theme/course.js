@@ -11,7 +11,8 @@ const tracks = [
   { title:'第一期', subtitle:'基础入门', topics:['foundations','gpu','optimization','training','inference','practice'], picks:[1,4,7,10] },
   { title:'第二期', subtitle:'进阶实战', topics:['deploy','cuda','triton','attention','engine','collective'], picks:[13,17,21,25,29,33] },
   { title:'第三期', subtitle:'推理优化', topics:['quant','speculative','inference-project','moe','long-context','distributed-inference'], picks:[37,40,43,45,48,51] },
-  { title:'第四期', subtitle:'生产实践', topics:['kubernetes','observability','autoscaling','unit-economics'], picks:[53,55,57,59] }
+  { title:'第四期', subtitle:'生产实践', topics:['kubernetes','observability','autoscaling','unit-economics'], picks:[53,55,57,59] },
+  { title:'第五期', subtitle:'性能工程', topics:['cuda-kernels','triton-tuning','profiling','overlap'], picks:[61,63,65,67] }
 ]
 export const series = tracks.map(track => {
   const stages = sections.filter(s => track.topics.includes(s.id))

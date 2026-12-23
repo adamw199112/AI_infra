@@ -21,7 +21,11 @@ export const sections = [
   { id:'kubernetes', title:'GPU 调度与发布', brief:'资源约束与滚动更新', task:'给双卡 Pod 寻找可用节点，检查启动探针和就绪条件，判断没有空闲卡时如何安全发布新版本。', color:'green', art:'gpu', labs:['placement'] },
   { id:'observability', title:'推理服务监控', brief:'延迟、失败与错误预算', task:'将客户端记录和服务端指标对齐，合并两个副本的直方图，算出首字达标率和剩余错误预算。', color:'blue', art:'inference', labs:['slo'] },
   { id:'autoscaling', title:'弹性扩缩容', brief:'队列、冷启动与容量', task:'从队列指标推导期望副本数，逐步回放一次流量突增，找出扩容已触发但新副本还不能接单的时间段。', color:'purple', art:'training', labs:['elasticity'] },
-  { id:'unit-economics', title:'成本与容量规划', brief:'按时交付与单位成本', task:'把启动中的 GPU 也计入成本。同一批请求分别采用四种策略，改变高峰时刻，比较按时交付的比例和账单。', color:'orange', art:'practice', labs:['unit-cost'] }
+  { id:'unit-economics', title:'成本与容量规划', brief:'按时交付与单位成本', task:'把启动中的 GPU 也计入成本。同一批请求分别采用四种策略，改变高峰时刻，比较按时交付的比例和账单。', color:'orange', art:'practice', labs:['unit-cost'] },
+  { id:'cuda-kernels', title:'CUDA 内核实战', brief:'并行归约与分块转置', task:'把一次求和拆成 Warp 和线程块两级，再让转置内核同时处理合并写入、共享内存冲突和不足一块的边界。', color:'green', art:'gpu', labs:['transpose'] },
+  { id:'triton-tuning', title:'Triton 调优', brief:'分组调度与配置实测', task:'把程序编号映射到输出块，比较两个调度顺序的输入足迹。通过正确性检查后再用分位数选择合适的配置。', color:'blue', art:'optimization', labs:['grouped'] },
+  { id:'profiling', title:'Nsight 性能分析', brief:'时间线与内核计数器', task:'先估算一个内核对整步时间的影响，再用访存指标验证假设。整理一份能区分理论预测和设备实测的性能记录。', color:'purple', art:'practice', labs:['critical-path'] },
+  { id:'overlap', title:'通信与计算重叠', brief:'梯度分桶与同步等待', task:'在反向传播期间发起梯度通信，调整桶大小和慢进程的启动时差。对比通信总时间和训练真正需要等待的时间。', color:'orange', art:'training', labs:['overlap'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -43,7 +47,11 @@ export const labs = [
   { id:'placement', title:'GPU 调度实验室', brief:'调整两台机器上的空闲卡数，找出双卡 Pod 排队的原因', color:'green', article:'gpu-scheduling', ops:true },
   { id:'slo', title:'首字延迟与错误预算', brief:'合并两组延迟直方图，把失败请求也算进服务目标', color:'blue', article:'latency-slo', ops:true },
   { id:'elasticity', title:'冷启动与扩容回放', brief:'逐段查看流量、就绪副本和积压，比较提前扩容的效果', color:'purple', article:'cold-start', ops:true },
-  { id:'unit-cost', title:'推理成本对照台', brief:'对比四种容量策略，调整高峰到达时间并导出明细', color:'orange', article:'capacity-replay', ops:true }
+  { id:'unit-cost', title:'推理成本对照台', brief:'对比四种容量策略，调整高峰到达时间并导出明细', color:'orange', article:'capacity-replay', ops:true },
+  { id:'transpose', title:'转置访存实验', brief:'追踪一个 Warp 的全局写入，比较共享内存填充前后', color:'green', article:'tiled-transpose', perf:true },
+  { id:'grouped', title:'GEMM 分组实验', brief:'按程序编号遍历输出块，统计一个窗口内用过的输入块', color:'blue', article:'grouped-gemm', perf:true },
+  { id:'critical-path', title:'内核与关键路径', brief:'移动提交时刻，观察转置加速能为整步节省多少时间', color:'purple', article:'nsight-timeline', perf:true },
+  { id:'overlap', title:'梯度通信时间线', brief:'把六份梯度分桶，比较通信耗时、排队和反向结束后的等待', color:'orange', article:'overlap-replay', perf:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
