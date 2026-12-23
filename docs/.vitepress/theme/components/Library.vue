@@ -3,7 +3,8 @@ import { ref, computed, inject } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { Check, ArrowRight, ChevronRight, Clock3, FlaskConical } from '@lucide/vue'
 import { data as lessons } from '../lessons.data.js'
-import { sections, labById, two } from '../catalog'
+import { sections, level } from '../course'
+import { labById, two } from '../catalog'
 const { frontmatter: fm } = useData()
 const completed = inject('completed')
 const current = ref('')
@@ -18,13 +19,13 @@ const read = computed(() => lessons.filter(l => completed.value.includes(l.id)).
     <p>{{fm.view==='articles' ? '按课号顺序阅读，或选择感兴趣的主题。' : '按主题安排学习，读完一篇后可在文末记录进度。'}}</p>
     <template v-if="fm.view==='articles'">
       <div class="filters">
-        <button v-for="s in [{id:'',title:'全部'},...sections.filter(s=>lessons.some(l=>l.section===s.id))]" :key="s.id" @click="current=s.id" :aria-pressed="s.id===current">
+        <button v-for="s in [{id:'',title:'全部'},...sections]" :key="s.id" @click="current=s.id" :aria-pressed="s.id===current">
           {{s.title}}
         </button>
       </div>
       <a v-for="item in filtered" :key="item.id" :href="withBase(item.link)" class="row article-link">
         <span class="serial">{{two(item.order)}}</span>
-        <div><h3>{{item.title}}<Check class="done" v-if="completed.includes(item.id)" aria-label="已学" :size="18"/></h3><p>{{item.description}}</p></div>
+        <div><h3>{{item.title}}<small class="difficulty">{{level(item)}}</small><Check class="done" v-if="completed.includes(item.id)" aria-label="已学" :size="18"/></h3><p>{{item.description}}</p></div>
         <span class="time"><Clock3 :size="14"/>{{item.minutes}} 分钟</span><ChevronRight :size="18"/>
       </a>
     </template>
@@ -38,12 +39,12 @@ const read = computed(() => lessons.filter(l => completed.value.includes(l.id)).
       <div>
         <section v-for="(s,i) in sections" :key="s.id" :class="['stage',s.color]" :id="s.id">
           <div class="stage-head">
-            <div><div class="topic-label">STEP {{two(i+1)}}</div><h2>{{s.title}}</h2></div>
-            <img :src="withBase('/'+s.id+'.svg')" alt="" width="96" height="84">
+            <div><div class="topic-label">{{i<6?"第一期":"第二期"}} · STEP {{two(i+1)}}</div><h2>{{s.title}}</h2></div>
+            <img :src="withBase('/'+(s.art||s.id)+'.svg')" alt="" width="96" height="84">
           </div>
           <p>{{s.task}}</p>
           <a v-for="a in lessons.filter(a=>a.section===s.id)" :key="a.id" class="row" :href="withBase(a.link)">
-            <Check v-if="completed.includes(a.id)" class="done" :size="17" aria-label="已学"/><span v-else class="serial">{{two(a.order)}}</span><strong>{{a.title}}</strong><ChevronRight :size="15"/>
+            <Check v-if="completed.includes(a.id)" class="done" :size="17" aria-label="已学"/><span v-else class="serial">{{two(a.order)}}</span><strong>{{a.title}}</strong><small class="difficulty">{{level(a)}}</small><ChevronRight :size="15"/>
           </a>
           <template v-if="s.id==='practice'">
             <h3>实战题 · 24 GiB 能同时服务多少条请求？</h3>

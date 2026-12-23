@@ -3,6 +3,7 @@ import { computed, ref, inject, onMounted, onUnmounted } from 'vue'
 import { withBase, useData } from 'vitepress'
 import { ArrowLeft, ArrowRight, Check, Circle, Clock3, List } from '@lucide/vue'
 import { data as lessons } from '../lessons.data.js'
+import { level } from '../course'
 import { two, sections } from '../catalog'
 const {frontmatter: fm} = useData()
 const completed = inject('completed')
@@ -26,6 +27,9 @@ onMounted(()=>{
     btn.title = '复制代码'
   }
   headings.value = Array.from(article.value.querySelectorAll('h2[id]'),h=>({id:h.id,title:h.textContent.replace(/^#\s*/,'').trim()}))
+  const book = document.querySelector('.book')
+  const chosen = book?.querySelector('[aria-current]')
+  if (chosen) book.scrollTop = chosen.offsetTop - book.clientHeight / 3
   scroll()
   window.addEventListener('scroll', scroll, {passive:true})
 })
@@ -44,7 +48,7 @@ onUnmounted(()=>window.removeEventListener('scroll',scroll))
     <article ref="article">
       <div class="article-meta">
         <a :href="withBase('/roadmap.html#'+fm.section)">{{sections.find(s=>s.id===fm.section).title}}</a>
-        <span>第 {{two(fm.order)}} 课</span><span class="time"><Clock3 :size="14"/>{{fm.minutes}} 分钟</span>
+        <span>第 {{two(fm.order)}} 课</span><small class="difficulty">{{ level(fm) }}</small><span class="time"><Clock3 :size="14"/>{{fm.minutes}} 分钟</span>
       </div>
       <h1>{{fm.title}}</h1>
       <details class="toc-mobile"><summary>本篇目录</summary>
@@ -56,7 +60,7 @@ onUnmounted(()=>window.removeEventListener('scroll',scroll))
       </button><span>已学 {{lessons.filter(l=>completed.includes(l.id)).length}} / {{lessons.length}} 篇</span></div>
       <div class="pagination">
         <a v-if="index>0" :href="withBase(lessons[index-1].link)"><span><ArrowLeft :size="15"/>上一篇</span>{{lessons[index-1].title}}</a>
-        <a :href="withBase(lessons[index+1]?.link || '/roadmap.html#practice')"><span>{{lessons[index+1]?'下一篇':'实战题'}}<ArrowRight :size="15"/></span>{{lessons[index+1]?.title || '挑战单卡容量规划'}}</a>
+        <a :href="withBase(lessons[index+1]?.link || '/roadmap.html')"><span>{{lessons[index+1]?'下一篇':'回顾课程'}}<ArrowRight :size="15"/></span>{{lessons[index+1]?.title || '查看完整学习路线'}}</a>
       </div>
     </article>
     <aside class="toc"><strong><List :size="16"/>本篇目录</strong>

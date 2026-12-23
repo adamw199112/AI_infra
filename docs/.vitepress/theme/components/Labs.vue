@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { ArrowRight, ArrowLeft } from '@lucide/vue'
-import { labs, labById } from '../catalog'
+import { labs } from '../course'
+import { labById } from '../catalog'
+import Walkthrough from './Walkthrough.vue'
 import { data as lessons } from '../lessons.data.js'
 import LabIcon from './LabIcon.vue'
 import Calculator from './Calculator.vue'
@@ -30,6 +32,7 @@ const related = computed(()=>lessons.find(l=>l.id === lab.value.article))
       <h1>{{lab.title}}</h1><p>{{lab.brief}}</p>
       <GpuMap v-if="lab.id==='architecture'"/>
       <Roofline v-else-if="lab.id==='roofline'"/>
+      <Walkthrough v-else-if="lab.motion" :key="lab.id" :id="lab.id"/>
       <Calculator v-else :only-kv="lab.id==='kv-cache'"/>
       <a class="text-link further" :href="withBase(related.link)">延伸阅读 · {{related.title}} <ArrowRight :size="17"/></a>
     </template>
