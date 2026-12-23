@@ -136,13 +136,18 @@ dialog::backdrop { background:rgba(6,28,24,.4); backdrop-filter:blur(5px) }
   .topic-grid.paired { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .topic-grid.paired .topic img { width:122px; right:7% }
 }
-@media (min-width:541px) and (max-width:900px) {
+@media (min-width:541px) and (max-width:1060px) {
   .series>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
 
 @media(max-width:540px) {
   .series>div button:last-child:nth-child(odd) { grid-column:1/-1 }
 }
-@media(min-width:541px) and (max-width:900px) {
+@media(min-width:541px) and (max-width:1060px) {
   .series button { padding:8px 10px }
+  .series>div { flex:1 1 440px }
+}
+
+@media(min-width:1061px) and (max-width:1220px) {
+  .series button { padding-inline:9px }
 }
