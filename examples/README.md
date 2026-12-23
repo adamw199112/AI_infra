@@ -1,4 +1,4 @@
-# 第二期代码实验
+# AI Infra Lab 代码实验
 
 从仓库根目录运行。`lessons/` 中每课一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
@@ -72,3 +72,30 @@ python examples/inference/run.py > ../my-run.json
 - 快速检查可用 `python examples/inference/run.py --steps 5 --repeats 1`。改变训练步数会改变模型及结果。测量分布随硬件和系统负载波动，不能把参考加速比作为通过阈值。
 
 详见[量化评估](../docs/articles/quantization-benchmark.md)和[解码对照](../docs/articles/speculative-benchmark.md)。
+
+## 第 45 至 52 课 · MoE、长上下文与分布式推理
+
+这八个练习只用 Python 3.10+ 标准库。可在仓库根目录依次运行以下命令。
+
+```bash
+python3 examples/lessons/45_moe_routing.py
+python3 examples/lessons/46_expert_capacity.py
+python3 examples/lessons/47_expert_parallel.py
+python3 examples/lessons/48_long_context.py
+python3 examples/lessons/49_sliding_window.py
+python3 examples/lessons/50_context_parallel.py
+python3 examples/lessons/51_serving_parallel.py
+python3 examples/lessons/52_prefill_decode_split.py
+```
+
+第 47 课用列表跟踪分片顺序，第 50 课在一个进程中合并分片注意力。第 52 课的排队模型使用假设带宽。若想验证两个进程确实能交接数据，再运行 `python3 examples/scaling/handoff.py`。
+
+程序只绑定本机回环地址的临时端口。它把 32 个位置各自的 K、V 编成编号，按位置、层、K 或 V、头、通道排列。每个位置有 2 层、2 个头、每头 8 维，每个编号 2 字节，合计 128 字节。接收端根据位置编号验证顺序、长度和内容，最后确认完整缓存。
+
+|目标端已有位置|传输的 KV 载荷|核对后位置|
+|---:|---:|---:|
+|0|4,096 B|32|
+|16|2,048 B|32|
+|32|0 B|32|
+
+表中不计帧头和确认消息。这个缩小的示例验证数据交接，不衡量 GPU 互连速度。修改 `POSITIONS//2` 为 `POSITIONS-1`，预测第二次还要发送多少字节，再运行检查。

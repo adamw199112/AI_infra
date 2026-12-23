@@ -2,7 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存与多卡并行。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 44 课、13 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 52 课、16 个交互实验。
+- 最近更新的[第 45–52 课](https://adamw199112.github.io/AI_infra/articles/moe-routing.html)讲解 MoE、长上下文和分布式推理，配有 8 个标准库练习、3 个交互实验和一个双进程通信示例。
 - 在「文章库」按主题筛选，使用 Ctrl K 或 ⌘ K 搜索文章和实验。阅读进度保存在当前浏览器。
 - 在「实验室」估算单卡推理显存和 KV Cache，探索 Roofline 性能上限和 GPU 架构。容量与性能结果基于简化模型，部署前需实际压测。
 
@@ -30,8 +31,13 @@
 |37–39|[权重打包、离群值和校准](docs/articles/weight-packing.md)|[量化误差实验室](https://adamw199112.github.io/AI_infra/labs/quantization.html)|
 |40–42|[贪心验证、拒绝采样与收益预测](docs/articles/speculative-decoding.md)|[推测采样校验器](https://adamw199112.github.io/AI_infra/labs/sampling.html)与[草稿长度与延迟](https://adamw199112.github.io/AI_infra/labs/draft-cost.html)|
 |43–44|[在 CPU 上复查质量和延迟](docs/articles/quantization-benchmark.md)|[训练与测量脚本](examples/inference/run.py)及[原始记录](examples/inference/results.json)|
+|45–47|[MoE 路由、专家容量与专家并行](docs/articles/moe-routing.md)|[追踪 Token 的路由和往返载荷](https://adamw199112.github.io/AI_infra/labs/routing.html)|
+|48–50|[长上下文、滑动窗口与上下文并行](docs/articles/long-context.md)|[比较可见位置、配对数与 KV 缓存](https://adamw199112.github.io/AI_infra/labs/window.html)|
+|51–52|[多卡布局与预填充、解码分离](docs/articles/serving-parallel.md)|[估算 KV 迁移成本和排队时间](https://adamw199112.github.io/AI_infra/labs/handoff.html)|
 
 在[代码目录](examples/README.md)查看运行命令。质量实验读取打包后还原的浮点权重。速度实验使用合成序列、规则草稿和无 KV Cache 的 CPU 解码，结果仅适用于该实验设置。
+
+第 45–52 课的容量和延迟来自教学算例。[双进程实验](examples/scaling/handoff.py)使用本机 TCP 回环，核对前缀复用前后的 KV 字节数和数据顺序。运行时只需 Python 3.10 或更高版本，不依赖 GPU。
 
 ## 本地运行
 
@@ -67,7 +73,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 45
+order: 53
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -81,6 +87,7 @@ minutes: 12
 - `docs/.vitepress/theme/components` 存放页面组件。
 - `docs/.vitepress/theme/simulations.mjs` 存放六个逐步模拟器的状态更新逻辑。
 - `docs/.vitepress/theme/metrics.mjs` 存放显存与 Roofline 计算公式。
+- `docs/.vitepress/theme/inference.mjs` 和 `scaling.mjs` 分别实现量化与推测解码实验、专家路由与缓存实验的计算逻辑。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可
