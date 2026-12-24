@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 108 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 116 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -503,3 +503,69 @@ python3 -I examples/scheduling/replay.py --delay-b 4
 输入为含 1–200 个对象的 JSON 数组。每项只含上面的四个字段。`id` 用团队字母 A 或 B 加 1–6 位不以零开头的正整数，同一文件中不可重复。其余字段均取整数，`arrival` 为 0–10000 分钟，`gpus` 为 1 或 2 张，`duration` 为 1–1000 分钟。示例中两份作业都无需等待，三种策略均在第 5 分钟完成，分配率 30%。
 
 回放假设所有卡同型、作业时长固定且无启动开销。用历史记录练习时，请先移除用户和项目标识，检查是否遗漏跨窗口仍在运行的作业。线上队列的优先级、拓扑约束和抢占规则需要另行验证。
+
+## 第十一期后训练实验
+
+八个练习只需 Python 3.10+ 标准库。在仓库根目录执行，不会下载模型或占用 GPU。
+
+```bash
+python3 examples/lessons/109_sft_labels.py
+python3 examples/lessons/110_sequence_packing.py
+python3 examples/lessons/111_lora_budget.py
+python3 examples/lessons/112_qlora_memory.py
+python3 examples/lessons/113_dpo_pairs.py
+python3 examples/lessons/114_rlhf_loop.py
+python3 examples/lessons/115_grpo_groups.py
+python3 examples/lessons/116_post_training_replay.py
+```
+
+### 从对话到训练批次
+
+- [监督标签检查器](https://adamw199112.github.io/AI_infra/labs/labels.html)中，打包两条对话后保持助手回答和结束符监督。隔离注意力前后都应有 5 个目标，跨对话可见对数从 42 降到 0。
+- [微调显存预算](https://adamw199112.github.io/AI_infra/labs/adapters.html)中，32 层、秩 16、长度 2,048 时，BF16 和四位基座分别合计 17.164 和 7.620 GiB。各分项按教学假设估计，实际训练还需测量峰值。
+- [偏好数据追踪](https://adamw199112.github.io/AI_infra/labs/preference.html)中，保持 β 为 0.1，交换回答顺序后损失从 0.598139 变为 0.798139。预计算参考分数可以减少在线前向计算，不改变本例的损失。
+
+### 用同一份记录回放六批采样
+
+[回放程序](post_training/replay.py)与[网页实验](https://adamw199112.github.io/AI_infra/labs/rollout.html)使用[同一份模拟记录](../docs/.vitepress/theme/rollouts.json)。每个提示词按顺序取前 4 条回答，生成卡逐条接活。打分固定 2 秒，训练端按批处理，窗口内可与下一批生成重叠。每两批同步一次，末尾计入最后的同步。
+
+```bash
+python3 -I examples/post_training/replay.py
+python3 -I examples/post_training/replay.py --cards 4 --csv > rollout.csv
+python3 -I examples/post_training/replay.py --cards 4 --interval 3
+python3 -I examples/post_training/replay.py --cards 4 --interval 3 --limit 2
+```
+
+第一行比较三种分配，后两行改变同步间隔和允许的版本差。默认四张生成卡、四张训练卡共用 185 秒，接收 60 条，更新 6 次。改成每三批同步、版本差上限仍为 1 时只用 129 秒，丢掉了 20 条过期回答。上限放宽到 2 后接收 60 条，用时 160 秒。放宽条件还需要验证更新稳定性和模型质量。
+
+|参数|可选范围|含义|
+|---|---|---|
+|`--cards`|2、4、6|生成卡数，其余用于训练。省略时打印全部方案，导出时默认 4 张|
+|`--size`|2、4、8|每个提示词取前几条回答，默认 4|
+|`--interval`|1、2、3|每几批同步一次，默认 2|
+|`--sync`|0–24|一次同步耗费的秒数，默认 4|
+|`--limit`|0、1、2|训练开始前允许的最大策略版本差，默认 1|
+|`--csv`|开关|把逐批明细写到标准输出|
+
+在网页点「重置」后导出 CSV，与第二行生成的 `rollout.csv` 按 `batch` 对齐。所有时刻均为从回放起点算起的秒数。
+
+- `source` 和 `version` 分别是采样版本、训练端处理本批前的版本。两者之差 `lag = version - source` 超过上限时，丢弃剩余回答。
+- `start`、`generated`、`scored` 记录生成起点、生成结束和打分完成。`train`、`end` 记录训练端处理起止。未发生更新时两者相同。`sync_end` 留空表示该批之后没有同步。
+- `uniform` 是组内奖励全相同而被剔除的回答数，`expired` 是剩余回答中过期的条数，`accepted` 是真正参与更新的条数。三者之和应等于本批提示词数乘组大小。`work` 是接收回答的生成秒数之和，在这个模型里作为训练工作量的近似。
+
+### 用一批自定义输入复核边界
+
+将以下内容保存为 `one-batch.json`，执行 `python3 -I examples/post_training/replay.py one-batch.json --cards 4 --csv`。
+
+```json
+[
+  [
+    {"seconds":[2,4,3,11],"rewards":[1,0,1,0]},
+    {"seconds":[4,3,6,3],"rewards":[1,1,1,1]}
+  ]
+]
+```
+
+第 11 秒生成结束，第 13 秒打完分。第二组四条全同分，只有第一组进入更新。工作量为 20，训练耗时 7 秒，最后一次同步完成于第 24 秒。把第一组奖励也改成全 1，检查程序是否跳过更新，同时仍计算生成、打分和同步。
+
+输入的最外层是 1–200 批，每批 1–64 个提示词组。每组只含 `seconds` 和 `rewards` 两个等长数组，长度在选定组大小与 8 之间。耗时为 1–3,600 的整数秒，奖励为整数 0 或 1。自定义输入仅用于本地程序。若用真实日志，请先去除提示词、回答和用户标识，另行记录原始时间精度、打分过程和实际的权重传输耗时。
