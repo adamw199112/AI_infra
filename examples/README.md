@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 100 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 108 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -451,3 +451,55 @@ python examples/data/analyze.py my-loader.json
 [采集程序](data/measure.py)每轮测试四种配置。对照组用主进程读取，另外三组的 `(num_workers, prefetch_factor)` 分别为 `(1, 2)`、`(2, 1)`、`(2, 4)`。每组独立运行三次，每次 4 批预热、36 批计时，每批 4 个样本。各次均检查 160 个 ID 完整有序，正式计时共 432 批。
 
 实验读取本机临时文件，每条记录 4 KiB，读取后等 2 ms。第 9、21、33 个计时批次首条样本各额外等 20 ms。主进程每批核对编号并以 6 ms 休眠模拟消费。实测结果包含进程调度、队列和计时开销。比较时请保留三次重复，分别报告启动、计时窗口和波动。真实训练需另测 GPU 计算、主机到设备的传输、存储负载和内存占用。
+
+## 第十期集群调度实验
+
+在仓库根目录运行以下练习。只需 Python 3.10+，无需 GPU、集群账号或客户端。
+
+```bash
+python3 examples/lessons/101_job_lifecycle.py
+python3 examples/lessons/102_slurm_backfill.py
+python3 examples/lessons/103_gpu_sharing.py
+python3 examples/lessons/104_topology_placement.py
+python3 examples/lessons/105_gang_admission.py
+python3 examples/lessons/106_queue_admission.py
+python3 examples/lessons/107_tenant_quota.py
+python3 examples/lessons/108_scheduler_replay.py
+```
+
+### 复算第 108 课的队列决策
+
+[回放程序](scheduling/replay.py)默认读取 [13 份模拟作业](../docs/.vitepress/theme/jobs.json)。资源池有 8 张卡，起始为空，A、B 各有 4 张名义配额。每次遇到结束或到达事件，先归还卡，再加入新作业，最后反复从两队能启动的队首中选取作业。每队按到达时刻、ID 字符串升序排队，运行中不抢占。
+
+```bash
+python3 -I examples/scheduling/replay.py
+python3 -I examples/scheduling/replay.py --policy borrow --quota-a 4 --delay-b 0 --csv > borrow.csv
+python3 -I examples/scheduling/replay.py --delay-b 4
+```
+
+第一条命令比较三种策略。分配率按总占卡时间 138 GPU·分钟除以 8 张卡乘以最后完成时刻计算。它无法反映 GPU 的计算繁忙程度。
+
+|策略|全部完成 / 分|分配率|A 最长等待 / 分|B 最长等待 / 分|
+|---|---:|---:|---:|---:|
+|`fixed` 固定配额|29|59.48%|18|3|
+|`shared` 共享先到|21|82.14%|8|9|
+|`borrow` 配额优先借用|21|82.14%|9|7|
+
+第二条命令导出逐作业明细。打开[多租户队列回放](https://adamw199112.github.io/AI_infra/labs/tenants.html)，保持默认值，点「导出作业 CSV」。按 `id` 核对到达 `arrival`、启动 `start`、完成 `end` 和等待 `wait`。例如 B3 在第 2 分钟到达、第 9 分钟启动，等了 7 分钟。只传 `--csv` 时默认导出 `borrow`。
+
+第三条命令把团队 B 的所有到达时刻推迟 4 分钟。共享先到此时在第 18 分钟完成，两队最长等待均为 6 分钟。再改变 `--quota-a`（2–6 张，其余归 B）和 `--delay-b`（0–8 分钟），观察哪种规则满足第 108 课的三个上限。
+
+### 替换作业清单
+
+可以把以下内容保存为 `jobs-demo.json`，运行 `python3 -I examples/scheduling/replay.py jobs-demo.json`。文件只供本地程序读取，网页保留课内数据。
+
+```json
+[
+  {"id":"A1","arrival":0,"gpus":2,"duration":5},
+  {"id":"B1","arrival":1,"gpus":1,"duration":2}
+]
+```
+
+输入为含 1–200 个对象的 JSON 数组。每项只含上面的四个字段。`id` 用团队字母 A 或 B 加 1–6 位不以零开头的正整数，同一文件中不可重复。其余字段均取整数，`arrival` 为 0–10000 分钟，`gpus` 为 1 或 2 张，`duration` 为 1–1000 分钟。示例中两份作业都无需等待，三种策略均在第 5 分钟完成，分配率 30%。
+
+回放假设所有卡同型、作业时长固定且无启动开销。用历史记录练习时，请先移除用户和项目标识，检查是否遗漏跨窗口仍在运行的作业。线上队列的优先级、拓扑约束和抢占规则需要另行验证。

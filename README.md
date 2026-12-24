@@ -2,7 +2,8 @@
 
 中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 100 课、40 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 108 课、44 个交互实验。
+- [第十期 · 集群调度](https://adamw199112.github.io/AI_infra/articles/job-lifecycle.html)从作业提交讲到多租户资源分配。配套 8 个练习、4 个交互实验和一份可复算的双队列调度案例。
 - [第九期 · 数据管线](https://adamw199112.github.io/AI_infra/articles/data-shards.html)从分片与采样讲到训练吞吐验证。配套 8 个练习、4 个交互实验和 432 批 DataLoader 本机计时记录。
 - [第八期 · 集群网络](https://adamw199112.github.io/AI_infra/articles/ib-roce.html)从交换机排队讲到多机通信排查。用浏览器回放 135 轮双进程 CPU 实测，分辨进程晚到和通信耗时。
 - [第七期 · AI 编译器](https://adamw199112.github.io/AI_infra/articles/dynamo-graph.html)从计算图捕获讲到编译收益验证，配有 8 个标准库练习、4 个交互实验、4 个 PyTorch CPU 程序和 1 个 MLIR 示例。
@@ -120,6 +121,19 @@
 
 [实验说明](examples/README.md#第九期数据管线实验)包含 8 个标准库练习、一个本地文件打包实验和 PyTorch 采集方法。网页与 [Python 分析程序](examples/data/analyze.py)共用同一份 [432 批 CPU 记录](docs/.vitepress/theme/loader-trace.json)，无需 GPU 即可逐批复算等待占比和吞吐。
 
+## 第十期 · AI 集群调度与资源管理
+
+训练作业提交了，为什么还没跑第一批数据？第 101–108 课从作业状态查起，依次检查队列、设备位置、成员是否到齐和团队配额。在最后的八卡调度实验中，两种策略都在 21 分钟跑完，只有一种能让两个团队的每一份作业都按时拿到卡。
+
+|课号|课程|交互实验|
+|---|---|---|
+|101–102|[Kubernetes 与 Slurm 作业状态](docs/articles/job-lifecycle.md)、[预约与回填](docs/articles/slurm-backfill.md)|[Slurm 回填时间线](https://adamw199112.github.io/AI_infra/labs/backfill.html)|
+|103–104|[GPU 共享与隔离](docs/articles/gpu-sharing.md)、[拓扑感知选卡](docs/articles/topology-placement.md)|[GPU 与网卡亲和性](https://adamw199112.github.io/AI_infra/labs/locality.html)|
+|105–106|[成组调度](docs/articles/gang-admission.md)、[队列准入与就绪](docs/articles/queue-admission.md)|[成组调度实验](https://adamw199112.github.io/AI_infra/labs/gang.html)|
+|107–108|[多租户配额与借用](docs/articles/tenant-quota.md)、[作业回放实战](docs/articles/scheduler-replay.md)|[多租户队列回放](https://adamw199112.github.io/AI_infra/labs/tenants.html)|
+
+[实验说明](examples/README.md#第十期集群调度实验)提供 8 个标准库练习和三种策略的复算方法。网页与 [Python 回放程序](examples/scheduling/replay.py)读取同一份[模拟作业清单](docs/.vitepress/theme/jobs.json)，可导出 CSV 逐项核对，无需连接集群。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -154,7 +168,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 101
+order: 109
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -175,6 +189,7 @@ minutes: 12
 - `docs/.vitepress/theme/compiler.mjs` 实现编译缓存、融合访存、MLIR 优化顺序与编译成本实验。
 - `docs/.vitepress/theme/network.mjs` 实现出口排队、分块传输、跨机归约环和 Gloo 时间线的计算，配套脚本见 [network](examples/network)。
 - `docs/.vitepress/theme/data-pipeline.mjs` 实现采样、预取、存储容量与 DataLoader 计时实验，配套脚本见 [data](examples/data)。
+- `docs/.vitepress/theme/scheduling.mjs` 实现回填、拓扑选卡、成组调度和多租户队列实验，配套脚本见 [scheduling](examples/scheduling)。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可
