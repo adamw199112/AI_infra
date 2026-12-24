@@ -1,6 +1,6 @@
 <script setup>
 import { useData, withBase, useRoute } from 'vitepress'
-import { defineAsyncComponent, ref, onMounted, watch, provide, computed, onUnmounted } from 'vue'
+import { defineAsyncComponent, h, ref, onMounted, watch, provide, computed, onUnmounted } from 'vue'
 import { Menu, X, Search, Sun, Moon, ArrowLeft } from '@lucide/vue'
 import { repo } from './catalog'
 import Home from './components/Home.vue'
@@ -8,7 +8,16 @@ import Library from './components/Library.vue'
 import Reader from './components/Reader.vue'
 import Labs from './components/Labs.vue'
 
-const SearchDialog = defineAsyncComponent(() => import('./components/SearchDialog.vue'))
+// Only fetch the dialog and its two full-text indexes when search is opened.
+const SearchDialog = defineAsyncComponent(async () => {
+  const [{default: Dialog}, {data: archive}, {data: recent}] = await Promise.all([
+    import('./components/SearchDialog.vue'),
+    import('./search-archive.data.js'),
+    import('./search.data.js')
+  ])
+  const fullText = {...archive, ...recent}
+  return props => h(Dialog, {...props, fullText})
+})
 
 const { isDark, frontmatter: fm, page } = useData()
 const route = useRoute()

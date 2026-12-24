@@ -3,9 +3,9 @@ import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 import { useRouter, withBase } from 'vitepress'
 import { BookOpen, Search, ArrowRight, FlaskConical, X } from '@lucide/vue'
 import { data as lessons } from '../lessons.data.js'
-import { data as fullText } from '../search.data.js'
 import { normalize } from '../search-text.js'
 import { labs } from '../course'
+const { fullText } = defineProps({fullText: {type:Object, required:true}})
 const emit = defineEmits(['close'])
 const modal = ref(null)
 const active = ref(0)

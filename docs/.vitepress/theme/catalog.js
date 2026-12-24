@@ -45,7 +45,11 @@ export const sections = [
   { id:'batch-jobs', title:'批作业调度', brief:'作业状态与回填窗口', task:'沿 Kubernetes Job 和 Slurm 作业的时间线找到等待环节。尝试在大作业启动前安排短任务，核对预约时刻是否改变。', color:'green', art:'training', labs:['backfill'] },
   { id:'gpu-resources', title:'GPU 共享与拓扑', brief:'隔离边界与设备亲和性', task:'先辨认一份 GPU 资源能提供什么隔离，再从空闲卡中选出离指定网卡更近的一组，核对跨域访问。', color:'blue', art:'gpu', labs:['locality'] },
   { id:'gang', title:'成组调度与准入', brief:'成员数量与就绪条件', task:'找出拿到卡却还不能训练的进程，区分成组分配、队列配额预留与训练就绪等不同状态。', color:'purple', art:'optimization', labs:['gang'] },
-  { id:'tenancy', title:'多租户资源管理', brief:'配额借用与策略评估', task:'用同一份提交清单回放三种策略，比较资源利用率、团队等待和最后完成时刻，再为共享集群选一条调度规则。', color:'orange', art:'practice', labs:['tenants'] }
+  { id:'tenancy', title:'多租户资源管理', brief:'配额借用与策略评估', task:'用同一份提交清单回放三种策略，比较资源利用率、团队等待和最后完成时刻，再为共享集群选一条调度规则。', color:'orange', art:'practice', labs:['tenants'] },
+  { id:'supervision', title:'监督微调', brief:'对话标签与序列打包', task:'在一条对话中标出模型需要预测的词，再把两条对话装进同一行。检查预测边界、注意力范围和位置编号。', color:'green', art:'foundations', labs:['labels'] },
+  { id:'adapters', title:'参数高效微调', brief:'LoRA 与量化基座', task:'从两个小矩阵算出需要更新的参数量。再把基座、优化器、激活和临时空间逐项相加，检查显存预算。', color:'blue', art:'gpu', labs:['adapters'] },
+  { id:'preference', title:'偏好学习', brief:'DPO 与在线反馈', task:'用同一对回答计算偏好损失，模拟参考分数缓存。切换到在线训练，区分采样策略、参考模型和待更新的策略。', color:'purple', art:'optimization', labs:['preference'] },
+  { id:'rollouts', title:'后训练流水线', brief:'成组采样与权重同步', task:'对照六批模拟采样记录，检查长回答、零方差组和过期轨迹。比较不同分卡方案每小时能用于更新的回答数。', color:'orange', art:'training', labs:['rollout'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -91,7 +95,11 @@ export const labs = [
   { id:'backfill', title:'Slurm 回填时间线', brief:'调节短作业的用卡量与时限，检查能否提前启动并保住队首预约', color:'green', article:'slurm-backfill', scheduling:true },
   { id:'locality', title:'GPU 与网卡亲和性', brief:'切换空闲卡和网卡位置，比较按编号取卡与按拓扑选卡的差异', color:'blue', article:'topology-placement', scheduling:true },
   { id:'gang', title:'成组调度实验', brief:'让两份固定规模的训练作业争用同一批卡，比较逐个分配和整组准入', color:'purple', article:'gang-admission', scheduling:true },
-  { id:'tenants', title:'多租户队列回放', brief:'在同一组作业上比较三种资源分配策略，查看每个团队的等待并导出记录', color:'orange', article:'scheduler-replay', scheduling:true }
+  { id:'tenants', title:'多租户队列回放', brief:'在同一组作业上比较三种资源分配策略，查看每个团队的等待并导出记录', color:'orange', article:'scheduler-replay', scheduling:true },
+  { id:'labels', title:'监督标签检查器', brief:'切换填充和打包，逐个检查预测目标、位置编号和跨样本注意力', color:'green', article:'sequence-packing', postTraining:true },
+  { id:'adapters', title:'微调显存预算', brief:'改变秩和上下文长度，比较 LoRA 与四位基座的各项开销', color:'blue', article:'qlora-memory', postTraining:true },
+  { id:'preference', title:'偏好数据追踪', brief:'交换偏好对，计算 DPO 损失，再跟踪在线采样经过的模型版本', color:'purple', article:'rlhf-loop', postTraining:true },
+  { id:'rollout', title:'后训练流水线回放', brief:'在八张卡上分配生成和训练任务，检查每批回答是否有效并导出时间线', color:'orange', article:'post-training-replay', postTraining:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
