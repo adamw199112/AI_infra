@@ -18,7 +18,8 @@ const tracks = [
   { title:'第八期', subtitle:'集群网络', topics:['fabric','rdma','nccl','comm-timing'], picks:[85,87,89,91] },
   { title:'第九期', subtitle:'数据管线', topics:['dataset','loader','storage-io','input-analysis'], picks:[93,95,97,99] },
   { title:'第十期', subtitle:'集群调度', topics:['batch-jobs','gpu-resources','gang','tenancy'], picks:[101,103,105,107] },
-  { title:'第十一期', subtitle:'后训练', topics:['supervision','adapters','preference','rollouts'], picks:[109,111,113,115] }
+  { title:'第十一期', subtitle:'后训练', topics:['supervision','adapters','preference','rollouts'], picks:[109,111,113,115] },
+  { title:'第十二期', subtitle:'模型评测', topics:['eval-data','scoring','paired-eval','regression'], picks:[117,119,121,123] }
 ]
 export const series = tracks.map(track => {
   const stages = sections.filter(s => track.topics.includes(s.id))

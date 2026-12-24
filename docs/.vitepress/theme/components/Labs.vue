@@ -4,6 +4,7 @@ import { useData, withBase } from 'vitepress'
 import { ArrowRight, ArrowLeft } from '@lucide/vue'
 import { labs } from '../course'
 import { labById } from '../catalog'
+import EvaluationLab from './EvaluationLab.vue'
 import PostTrainingLab from './PostTrainingLab.vue'
 import SchedulingLab from './SchedulingLab.vue'
 import DataLab from './DataLab.vue'
@@ -42,6 +43,7 @@ const related = computed(()=>lessons.find(l=>l.id === lab.value.article))
       <h1>{{lab.title}}</h1><p>{{lab.brief}}</p>
       <GpuMap v-if="lab.id==='architecture'"/>
       <Roofline v-else-if="lab.id==='roofline'"/>
+      <EvaluationLab v-else-if="lab.evaluation" :key="lab.id" :id="lab.id"/>
       <PostTrainingLab v-else-if="lab.postTraining" :key="lab.id" :id="lab.id"/>
       <SchedulingLab v-else-if="lab.scheduling" :key="lab.id" :id="lab.id"/>
       <DataLab v-else-if="lab.dataLab" :key="lab.id" :id="lab.id"/>

@@ -49,7 +49,11 @@ export const sections = [
   { id:'supervision', title:'监督微调', brief:'对话标签与序列打包', task:'在一条对话中标出模型需要预测的词，再把两条对话装进同一行。检查预测边界、注意力范围和位置编号。', color:'green', art:'foundations', labs:['labels'] },
   { id:'adapters', title:'参数高效微调', brief:'LoRA 与量化基座', task:'从两个小矩阵算出需要更新的参数量。再把基座、优化器、激活和临时空间逐项相加，检查显存预算。', color:'blue', art:'gpu', labs:['adapters'] },
   { id:'preference', title:'偏好学习', brief:'DPO 与在线反馈', task:'用同一对回答计算偏好损失，模拟参考分数缓存。切换到在线训练，区分采样策略、参考模型和待更新的策略。', color:'purple', art:'optimization', labs:['preference'] },
-  { id:'rollouts', title:'后训练流水线', brief:'成组采样与权重同步', task:'对照六批模拟采样记录，检查长回答、零方差组和过期轨迹。比较不同分卡方案每小时能用于更新的回答数。', color:'orange', art:'training', labs:['rollout'] }
+  { id:'rollouts', title:'后训练流水线', brief:'成组采样与权重同步', task:'对照六批模拟采样记录，检查长回答、零方差组和过期轨迹。比较不同分卡方案每小时能用于更新的回答数。', color:'orange', art:'training', labs:['rollout'] },
+  { id:'eval-data', title:'评测复现', brief:'题号对齐与缓存复用', task:'核对两次运行的输入、输出和配置。区分漏题、重复和数据变更，给出最少需要重新生成的题号。', color:'green', art:'foundations', labs:['manifest'] },
+  { id:'scoring', title:'输出计分', brief:'解析规则与多次采样', task:'给三道题的十二条回答重新打分，保留解析失败和超时。改变尝试次数，比较至少命中一次的概率与生成成本。', color:'blue', art:'inference', labs:['pass-k'] },
+  { id:'paired-eval', title:'评测可信度', brief:'换序盲评与配对抽样', task:'把裁判选中的位置还原成模型身份。再对同一批题做配对重采样，检查关联题组对不确定性的影响。', color:'purple', art:'optimization', labs:['paired'] },
+  { id:'regression', title:'发布验收', brief:'业务权重与回归验证', task:'对同一批候选结果调整业务权重和验收条件。找出平均分掩盖的退步，导出逐题记录与分组报告，核对发布判断。', color:'orange', art:'practice', labs:['regression'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -99,7 +103,11 @@ export const labs = [
   { id:'labels', title:'监督标签检查器', brief:'切换填充和打包，逐个检查预测目标、位置编号和跨样本注意力', color:'green', article:'sequence-packing', postTraining:true },
   { id:'adapters', title:'微调显存预算', brief:'改变秩和上下文长度，比较 LoRA 与四位基座的各项开销', color:'blue', article:'qlora-memory', postTraining:true },
   { id:'preference', title:'偏好数据追踪', brief:'交换偏好对，计算 DPO 损失，再跟踪在线采样经过的模型版本', color:'purple', article:'rlhf-loop', postTraining:true },
-  { id:'rollout', title:'后训练流水线回放', brief:'在八张卡上分配生成和训练任务，检查每批回答是否有效并导出时间线', color:'orange', article:'post-training-replay', postTraining:true }
+  { id:'rollout', title:'后训练流水线回放', brief:'在八张卡上分配生成和训练任务，检查每批回答是否有效并导出时间线', color:'orange', article:'post-training-replay', postTraining:true },
+  { id:'manifest', title:'评测清单对照', brief:'按题号排查缺失、重复与输入变化，再决定哪些回答需要重新生成', color:'green', article:'eval-reproducibility', evaluation:true },
+  { id:'pass-k', title:'多次采样计分', brief:'切换答案解析规则，比较首次命中、pass@k 和多数投票的结果', color:'blue', article:'pass-at-k', evaluation:true },
+  { id:'paired', title:'配对评测与裁判偏差', brief:'交换回答顺序，检查裁判偏好，再按题或题组估计正确率差值区间', color:'purple', article:'paired-bootstrap', evaluation:true },
+  { id:'regression', title:'发布前的回归检查', brief:'用逐题记录检查分组质量、尾延迟和费用，导出退步题目与验收报告', color:'orange', article:'release-check', evaluation:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
