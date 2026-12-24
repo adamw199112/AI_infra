@@ -1,0 +1,15 @@
+[
+  {"id":"A1","arrival":0,"gpus":2,"duration":10},
+  {"id":"A2","arrival":0,"gpus":2,"duration":12},
+  {"id":"A3","arrival":0,"gpus":2,"duration":8},
+  {"id":"A4","arrival":0,"gpus":2,"duration":6},
+  {"id":"A5","arrival":1,"gpus":2,"duration":5},
+  {"id":"B1","arrival":2,"gpus":2,"duration":3},
+  {"id":"B2","arrival":2,"gpus":2,"duration":5},
+  {"id":"B3","arrival":2,"gpus":1,"duration":2},
+  {"id":"A6","arrival":3,"gpus":2,"duration":4},
+  {"id":"A7","arrival":4,"gpus":1,"duration":7},
+  {"id":"B4","arrival":5,"gpus":1,"duration":3},
+  {"id":"B5","arrival":6,"gpus":2,"duration":4},
+  {"id":"A8","arrival":7,"gpus":2,"duration":6}
+]

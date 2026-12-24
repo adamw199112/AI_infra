@@ -4,16 +4,16 @@ import { useRouter, withBase } from 'vitepress'
 import { BookOpen, Search, ArrowRight, FlaskConical, X } from '@lucide/vue'
 import { data as lessons } from '../lessons.data.js'
 import { data as fullText } from '../search.data.js'
+import { normalize } from '../search-text.js'
 import { labs } from '../course'
 const emit = defineEmits(['close'])
 const modal = ref(null)
 const active = ref(0)
 const term = ref('')
 const router = useRouter()
-const normalize = str => str.toLowerCase().replace(/[\s_-]+/g,'')
 const items = [...lessons,...labs].map(item=>({
   item, title:normalize(item.title), summary:normalize(item.description||item.brief),
-  body:normalize(fullText[item.link]||'')
+  body:fullText[item.order] || ''
 }))
 const matches = computed(()=>{
   const q = normalize(term.value)

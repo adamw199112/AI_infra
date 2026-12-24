@@ -41,7 +41,11 @@ export const sections = [
   { id:'dataset', title:'数据分片与采样', brief:'样本覆盖与批次边界', task:'给每个样本一个稳定编号。先分配给进程，再在进程内组批，逐个找出重复和遗漏的样本。', color:'green', art:'foundations', labs:['sampler'] },
   { id:'loader', title:'DataLoader 与预取', brief:'进程调度与数据等待', task:'在第六批注入一次延迟，调整预取深度，看它能被之前多少步计算掩盖，再查清持续供给不足的情况。', color:'blue', art:'training', labs:['prefetch'] },
   { id:'storage-io', title:'训练数据存储', brief:'小文件、打包与并发读取', task:'把小文件打包为连续记录，换算训练需要的请求数和字节数。逐台增加节点，找出先耗尽的共享资源。', color:'purple', art:'gpu', labs:['storage'] },
-  { id:'input-analysis', title:'训练吞吐诊断', brief:'预热、逐批等待与吞吐', task:'对照四种加载配置的逐批记录，分离预热时间和计时窗口。找出停顿最大的批次，再用总样本数和总耗时验证收益。', color:'orange', art:'practice', labs:['loader-trace'] }
+  { id:'input-analysis', title:'训练吞吐诊断', brief:'预热、逐批等待与吞吐', task:'对照四种加载配置的逐批记录，分离预热时间和计时窗口。找出停顿最大的批次，再用总样本数和总耗时验证收益。', color:'orange', art:'practice', labs:['loader-trace'] },
+  { id:'batch-jobs', title:'批作业调度', brief:'作业状态与回填窗口', task:'沿 Kubernetes Job 和 Slurm 作业的时间线找到等待环节。尝试在大作业启动前安排短任务，核对预约时刻是否改变。', color:'green', art:'training', labs:['backfill'] },
+  { id:'gpu-resources', title:'GPU 共享与拓扑', brief:'隔离边界与设备亲和性', task:'先辨认一份 GPU 资源能提供什么隔离，再从空闲卡中选出离指定网卡更近的一组，核对跨域访问。', color:'blue', art:'gpu', labs:['locality'] },
+  { id:'gang', title:'成组调度与准入', brief:'成员数量与就绪条件', task:'找出拿到卡却还不能训练的进程，区分成组分配、队列配额预留与训练就绪等不同状态。', color:'purple', art:'optimization', labs:['gang'] },
+  { id:'tenancy', title:'多租户资源管理', brief:'配额借用与策略评估', task:'用同一份提交清单回放三种策略，比较资源利用率、团队等待和最后完成时刻，再为共享集群选一条调度规则。', color:'orange', art:'practice', labs:['tenants'] }
 ]
 export const labs = [
   { id:'memory', title:'显存计算器', brief:'估算模型推理所需的显存', color:'green', article:'model-memory' },
@@ -83,7 +87,11 @@ export const labs = [
   { id:'sampler', title:'分布式采样与补齐', brief:'调整进程数和两层丢尾策略，逐批核对哪些样本重复或缺失', color:'green', article:'distributed-sampler', dataLab:true },
   { id:'prefetch', title:'预取队列时间线', brief:'改变预取深度，观察一次慢批会让训练等多久', color:'blue', article:'async-prefetch', dataLab:true },
   { id:'storage', title:'共享存储容量规划', brief:'在固定样本吞吐目标下，比较共享带宽和请求数两种上限', color:'purple', article:'shared-storage', dataLab:true },
-  { id:'loader-trace', title:'DataLoader 吞吐回放', brief:'对比四种加载配置的 432 批 CPU 记录，定位等待并导出逐批明细', color:'orange', article:'input-throughput', dataLab:true }
+  { id:'loader-trace', title:'DataLoader 吞吐回放', brief:'对比四种加载配置的 432 批 CPU 记录，定位等待并导出逐批明细', color:'orange', article:'input-throughput', dataLab:true },
+  { id:'backfill', title:'Slurm 回填时间线', brief:'调节短作业的用卡量与时限，检查能否提前启动并保住队首预约', color:'green', article:'slurm-backfill', scheduling:true },
+  { id:'locality', title:'GPU 与网卡亲和性', brief:'切换空闲卡和网卡位置，比较按编号取卡与按拓扑选卡的差异', color:'blue', article:'topology-placement', scheduling:true },
+  { id:'gang', title:'成组调度实验', brief:'让两份固定规模的训练作业争用同一批卡，比较逐个分配和整组准入', color:'purple', article:'gang-admission', scheduling:true },
+  { id:'tenants', title:'多租户队列回放', brief:'在同一组作业上比较三种资源分配策略，查看每个团队的等待并导出记录', color:'orange', article:'scheduler-replay', scheduling:true }
 ].map(item => ({ ...item, link:'/labs/' + item.id + '.html' }))
 export const labById = id => labs.find(l => l.id === id)
 export const two = n => String(n).padStart(2, '0')
