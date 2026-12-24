@@ -1,6 +1,6 @@
 # AI Infra Lab 代码实验
 
-从仓库根目录运行。第 13 至 116 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
+从仓库根目录运行。第 13 至 124 课在 `lessons/` 中各有一个只依赖 Python 3.10+ 标准库的小实验，使用教学输入。所有断言都可以离线执行。
 
 ```bash
 python examples/lessons/13_benchmark_report.py
@@ -569,3 +569,83 @@ python3 -I examples/post_training/replay.py --cards 4 --interval 3 --limit 2
 第 11 秒生成结束，第 13 秒打完分。第二组四条全同分，只有第一组进入更新。工作量为 20，训练耗时 7 秒，最后一次同步完成于第 24 秒。把第一组奖励也改成全 1，检查程序是否跳过更新，同时仍计算生成、打分和同步。
 
 输入的最外层是 1–200 批，每批 1–64 个提示词组。每组只含 `seconds` 和 `rewards` 两个等长数组，长度在选定组大小与 8 之间。耗时为 1–3,600 的整数秒，奖励为整数 0 或 1。自定义输入仅用于本地程序。若用真实日志，请先去除提示词、回答和用户标识，另行记录原始时间精度、打分过程和实际的权重传输耗时。
+
+## 第十二期模型评测实验
+
+第 117–124 课使用合成记录。在仓库根目录用 Python 3.10+ 运行以下练习，只需标准库，无需下载模型、调用评测服务或连接 GPU。
+
+```bash
+python3 -I examples/lessons/117_eval_manifest.py
+python3 -I examples/lessons/118_eval_reproducibility.py
+python3 -I examples/lessons/119_answer_scoring.py
+python3 -I examples/lessons/120_pass_at_k.py
+python3 -I examples/lessons/121_judge_order.py
+python3 -I examples/lessons/122_paired_bootstrap.py
+python3 -I examples/lessons/123_eval_slices.py
+python3 -I examples/lessons/124_release_check.py
+```
+
+### 先核对哪些记录可以比较
+
+- [评测清单对照](https://adamw199112.github.io/AI_infra/labs/manifest.html)中，缺失与重复的示例只有 Q1、Q3 能对齐。若只改评分规则，这两题可以沿用原始输出重新评分，另外三题需要重新生成。
+- [多次采样计分](https://adamw199112.github.io/AI_infra/labs/pass-k.html)中，规范化匹配下三题各有 2、1、2 次命中。每题从四次尝试中任选两次，pass@2 为 13/18，约 72.22%。三题均取前两条会覆盖全部题目。超时与解析失败都计入尝试次数。
+- [配对评测与裁判偏差](https://adamw199112.github.io/AI_infra/labs/paired.html)中，八次换序对照需要复核第 4、5、7、8 题。重采样使用另一份 100 题记录。种子为 42 时，正确率差值为 +2 个百分点，按题抽样的 95% 区间为 −7 到 +11 个百分点，按关联题组抽样为 −15 到 +20 个百分点。
+
+### 复算第 123、124 课的发布报告
+
+[本地程序](evaluation/regression.py)与[发布前的回归检查](https://adamw199112.github.io/AI_infra/labs/regression.html)使用同一份 [60 题记录](../docs/.vitepress/theme/evaluation.json)。每题有基线和候选各一次判定，另有候选的响应时间与费用。运行以下命令可以读取默认报告、导出两份 CSV，再单独改变关键业务的流量占比。
+
+```bash
+python3 -I examples/evaluation/regression.py
+python3 -I examples/evaluation/regression.py --csv summary > summary.csv
+python3 -I examples/evaluation/regression.py --csv detail > detail.csv
+python3 -I examples/evaluation/regression.py --weight 60
+```
+
+默认结果如下。总分要求候选的加权正确率不低于基线。各组先核对最少题数，够数才检查下降幅度。延迟和费用分别与上限比较，恰好等于上限也通过。
+
+|范围|题数|流量占比|基线正确率|候选正确率|变化（百分点）|结论|
+|---|---:|---:|---:|---:|---:|---|
+|常规问答 `faq`|40|60%|65%|85%|+20|通过|
+|关键业务 `key`|20|40%|80%|65%|−15|证据不足|
+|整体 `overall`|60|100%|71%|77%|+6|未通过|
+
+关键业务只有 20 题，少于默认要求的 25 题。每千次费用为 21 元，低于 25 元上限，但加权 P95 为 1,040 毫秒，超过 900 毫秒。只要一项未通过，整体就未通过。若没有未通过项，但有组的题数不够，整体为「证据不足」。程序把结论写到报告中，正常退出表示计算完成，发布流程还要读取结论。
+
+第四条命令把关键业务权重改为 60%，两组各自的答题结果不变。加权总分从 74% 降到 73%，加权 P95 变为 1,060 毫秒，每千次费用为 24 元。实际验收应提前固定流量分布和阈值。
+
+|参数|可选值|默认值和含义|
+|---|---|---|
+|`--weight`|10–90，步长 5|关键业务占 40%，其余归常规问答|
+|`--minimum`|10、20、25、40|每组至少 25 题|
+|`--drop`|0–20，步长 5|每组正确率最多下降 5 个百分点|
+|`--latency`|800–1,200，步长 20|加权 P95 上限 900 毫秒|
+|`--cost`|15–30 的整数|每千次请求费用上限 25 元|
+|`--csv`|`summary`、`detail`|省略时显示文字报告，指定后把汇总或逐题明细写到标准输出|
+
+### 从逐题 CSV 核对汇总
+
+在网页重置参数，导出汇总与明细。将它们分别与 `summary.csv` 和 `detail.csv` 对照。以下步骤使用默认权重。
+
+1. 按 `id` 对齐 60 条明细。`delta = candidate - base`，筛选 `delta = -1` 并按组核对汇总里的 `regressions`。常规问答有 F08、F35，关键业务有 K03、K07、K14、K19。
+2. 明细中每道题的 `traffic_pct` 是组内均分后的百分数。常规问答每题 1.5，关键业务每题 2。分别对 `base`、`candidate` 乘这个数求和，得到 71 和 77。汇总中的 `wilson_low`、`wilson_high` 是各组候选正确率的 Wilson 95% 区间，评估新旧差值请用第 122 课的配对方法。
+3. 按 `ms` 升序，累加 `traffic_pct`，首次达到或超过 95 的行是 K18，对应 1,040 毫秒。将 `milli_yuan` 乘以 `traffic_pct` 求和再除以 100，得到每千次费用 21 元。自定义清单若产生循环小数，复算时用组权重除以组内题数，避免明细中保留六位小数造成边界误差。
+
+### 换成自己的 JSON
+
+将下列示例保存为 `pairs-demo.json`，执行 `python3 -I examples/evaluation/regression.py pairs-demo.json`。加权正确率从 40% 升至 100%，P95 为 800 毫秒，每千次费用为 19.20 元。两组各只有一道题，结论为「证据不足」。
+
+```json
+[
+  {"id":"F1","group":"faq","base":0,"candidate":1,"ms":500,"milli_yuan":12},
+  {"id":"K1","group":"key","base":1,"candidate":1,"ms":800,"milli_yuan":30}
+]
+```
+
+输入为含 2–10,000 个对象的 UTF-8 JSON 数组。每项只含以上六个字段，两个分组都要有记录。
+
+- `id` 全局唯一，长度 1–32，以英文字母开头，后面可用英文字母、数字、下划线或短横线。`group` 为 `faq` 或 `key`。
+- `base` 和 `candidate` 为整数 0 或 1，表示同一道题的基线与候选是否答对。不能使用 JSON 布尔值。
+- `ms` 为 1–3,600,000 的整数，单位是毫秒。`milli_yuan` 为 0–1,000,000 的整数，单位是千分之一元。两列都记录候选单次请求。
+
+自定义文件仅供本地脚本使用，网页保留教学记录。导入前应去除隐私信息，核对两次评测的题号、输入与计分规则，并明确超时请求怎样计分、计时和计费。脚本读取已配对的结果，不会补跑缺失请求或发布模型。

@@ -1,8 +1,9 @@
 # AI Infra Lab
 
-中文 AI 基础设施学习站。沿着一次大模型请求，从分词、GPU 计算和显存读写，学到推理缓存、多卡并行与生产服务的容量规划。入门练习只需要 Python 3，交互实验在浏览器本地运行。
+中文 AI 基础设施学习站。先沿着一次大模型请求理解分词、GPU 计算、显存读写与推理缓存，再学习多卡训练、集群调度、后训练和模型发布前的评测。入门练习只需要 Python 3，交互实验在浏览器本地运行。
 
-- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 116 课、48 个交互实验。
+- 从[第一课](docs/articles/overview.md)开始，或在网站的「学习路线」中阅读第一期的六个基础主题。目前共有 124 课、52 个交互实验。
+- [第十二期 · 模型评测](https://adamw199112.github.io/AI_infra/articles/eval-manifest.html)从核对题号讲到模型发布前的回归检查。配套 8 个练习、4 个交互实验和一份可逐题复算的验收报告。
 - [第十一期 · 后训练](https://adamw199112.github.io/AI_infra/articles/sft-labels.html)从监督标签讲到 GRPO 采样与权重同步。配套 8 个练习、4 个交互实验和一份八卡后训练回放案例。
 - [第十期 · 集群调度](https://adamw199112.github.io/AI_infra/articles/job-lifecycle.html)从作业提交讲到多租户资源分配。配套 8 个练习、4 个交互实验和一份可复算的双队列调度案例。
 - [第九期 · 数据管线](https://adamw199112.github.io/AI_infra/articles/data-shards.html)从分片与采样讲到训练吞吐验证。配套 8 个练习、4 个交互实验和 432 批 DataLoader 本机计时记录。
@@ -148,6 +149,19 @@
 
 [实验说明](examples/README.md#第十一期后训练实验)包含 8 个标准库练习和多种分卡方案的复算步骤。网页与 [Python 程序](examples/post_training/replay.py)读取同一份[模拟记录](docs/.vitepress/theme/rollouts.json)，可导出每一批的处理时刻、策略版本和丢弃原因。
 
+## 第十二期 · 大模型评测与回归验证
+
+候选模型的加权正确率从 71% 提高到 77%，为什么仍然没通过验收？第 117–124 课从两份各有五行的评测结果开始，逐步核对样本、输出格式和计分方式，再用分组质量、尾延迟和费用判断是否达到发布要求。
+
+|课号|课程|交互实验|
+|---|---|---|
+|117–118|[评测清单与题号](docs/articles/eval-manifest.md)、[配置复现与缓存复用](docs/articles/eval-reproducibility.md)|[评测清单对照](https://adamw199112.github.io/AI_infra/labs/manifest.html)|
+|119–120|[答案解析与计分](docs/articles/answer-scoring.md)、[pass@k 与多数投票](docs/articles/pass-at-k.md)|[多次采样计分](https://adamw199112.github.io/AI_infra/labs/pass-k.html)|
+|121–122|[换序盲评](docs/articles/judge-order.md)、[配对重采样](docs/articles/paired-bootstrap.md)|[配对评测与裁判偏差](https://adamw199112.github.io/AI_infra/labs/paired.html)|
+|123–124|[分组质量与流量权重](docs/articles/eval-slices.md)、[发布验收](docs/articles/release-check.md)|[发布前的回归检查](https://adamw199112.github.io/AI_infra/labs/regression.html)|
+
+在仓库根目录运行 `python3 -I examples/evaluation/regression.py`，用网页和 [Python 程序](examples/evaluation/regression.py)分别检查这 [60 条合成记录](docs/.vitepress/theme/evaluation.json)。[实验说明](examples/README.md#第十二期模型评测实验)包含 8 个标准库练习、CSV 复算步骤和自定义输入格式。无需模型服务或 GPU。
+
 ## 本地运行
 
 推荐使用 Node.js 24、npm 和 Python 3。
@@ -182,7 +196,7 @@ npm run test:browser
 ```yaml
 ---
 view: article
-order: 117
+order: 125
 title: 怎样验证训练吞吐？
 description: 从迭代记录估计每秒有效样本数。
 section: collective
@@ -205,6 +219,7 @@ minutes: 12
 - `docs/.vitepress/theme/data-pipeline.mjs` 实现采样、预取、存储容量与 DataLoader 计时实验，配套脚本见 [data](examples/data)。
 - `docs/.vitepress/theme/scheduling.mjs` 实现回填、拓扑选卡、成组调度和多租户队列实验，配套脚本见 [scheduling](examples/scheduling)。
 - `docs/.vitepress/theme/post-training.mjs` 实现监督标签、微调显存、偏好数据与后训练流水线实验，配套脚本见 [post_training](examples/post_training)。
+- `docs/.vitepress/theme/evaluation.mjs` 实现评测清单对照、多次采样计分、配对评测与回归检查，可用 [regression.py](examples/evaluation/regression.py) 复算发布报告。
 - `scripts/processor.mjs` 和 `scripts/topics.mjs` 生成首页 SVG 插图，在项目根目录用 Node.js 运行即可更新。
 
 ## 依赖与许可
